@@ -4,7 +4,7 @@
 
 ## Hazır veri paketi
 
-Gerçek Ankara paketi depoya dahil değildir. Elinizde yerel bir kurulum varsa veriyi kopyalamadan kullanabilirsiniz. PowerShell’de proje kökünde aşağıdaki komutları çalıştırın. Örnekteki yolu kendi veri dizininizle değiştirin.
+Dağyaka kesiti için `acikveri.bat` yeterlidir. [Veriye erişim](VERI_ERISIMI.md) ve [paket kaydı](../open-data/README.md) bu verileri açıklar. Tam il paketi ayrı hazırlanır. Elinizde yerel bir kurulum varsa veriyi kopyalamadan kullanabilirsiniz. PowerShell’de proje kökünde aşağıdaki komutları çalıştırın. Örnekteki yolu kendi veri dizininizle değiştirin.
 
 ```powershell
 $paket = (Resolve-Path "..\AgroHaritaAnkara\data").Path
@@ -31,7 +31,7 @@ Uydu klasörü yoksa görüntü seçeneği kapanır. Bir karo eksik veya bozuksa
 
 ## Kaynak rasterlerden paket hazırlama
 
-Bu adım yalnızca kaynak katmanları elinde bulunan geliştiriciler içindir. Betikler önceden hizalanmış Ankara rasterlerini bekler. İl paketini veya tüm ham verileri otomatik indiren bir araç bulunmuyor. Yalnızca `buildings.py` Microsoft kataloğuna internet üzerinden erişir.
+Bu adım yalnızca kaynak katmanları elinde bulunan geliştiriciler içindir. Betikler önceden hizalanmış Ankara rasterlerini bekler. İl paketini veya tüm ham verileri otomatik indiren bir araç bulunmuyor. `buildings.py` Microsoft kataloğuna internet üzerinden erişir. `open_area.py` ise yalnızca kesit oluştururken eksik SoilGrids katmanlarını indirir.
 
 Çalışma ortamı Python 3.12 x64 ile sınandı. Bu bağımlılıklar masaüstü uygulamasının çalışması için gerekli değildir.
 
@@ -45,7 +45,7 @@ Kaynaklar varsayılan olarak `raw\` altından okunur. Başka bir klasör için `
 
 | Konum | Beklenen girdiler |
 | --- | --- |
-| Kök | `ankara.geojson` içinde ilk nesne Ankara sınır poligonu, `Ankara_Yukseklik.vrt` ve `Ankara_Uydu_2024.vrt` ile bunların başvurduğu karolar |
+| Kök | `ankara.geojson` içinde ilk nesne Ankara sınır poligonu, `Ankara_Yukseklik.vrt` ve varsa `Ankara_Uydu_2024.vrt` ile bunların başvurduğu karolar |
 | `topografya/` | `egim_30m.tif` ve `baki_30m.tif`. Arazi ızgarası WGS84’te 1 yay saniyesi adım kullanır. |
 | `toprak/` | `ph.h2o.tif`, `soc.tif`, `nitrogen_0-5cm_mean.tif` ve `cec_0-5cm_mean.tif` ile her iki değişkenin 5–15 ve 15–30 cm karşılıkları |
 | `hidroloji/` | `GCN250_ARCII.tif`, `GCN250Runoff_2021.tif`, `HydroSHEDS_dir_3s.tif` ve `HydroSHEDS_acc_3s.tif` |
@@ -54,15 +54,18 @@ Kaynaklar varsayılan olarak `raw\` altından okunur. Başka bir klasör için `
 | `toprak_nemi/` | `ERA5Land_{derinlik}_{yıl}.tif`, 1991–2020. Derinlikler `0_to_7cm`, `7_to_28cm` ve `28_to_100cm`. |
 | Ayrı WorldCover klasörü | `ESA_WorldCover_10m_2021_v200_N36E030_Map.tif` ile N36/E033, N39/E030 ve N39/E033 eşleri |
 
-`prepare.py` ve `buildings.py` önce `data\` içinde geçici dosyalar oluşturur. Kaynak okuma veya indirme tamamlandıktan sonra çıktıları dosya dosya değiştirir. Aktarım aşamasında kesinti yaşanırsa farklı sürümler karışabilir. Çalışan uygulamayı kapatın ve yeni bir çalışma kopyası kullanın. VRT yollarını ve [kaynak kayıtlarındaki](../data/Kaynaklar.md) ölçekleri kontrol edin.
+Yeni bir çıktı klasörü kullanın. Çalışan bir paketle karıştırmayın. [Ürün kaynaklarını ve ölçekleri](../data/Kaynaklar.md) kontrol edin. Uydu mozaiğini işlemek için yalnız gerekli erişim haklarınız varsa `AGROHARITA_SKIP_IMAGERY` satırını kaldırın. `buildings.py` isteğe bağlıdır.
 
 ```powershell
 $env:AGROHARITA_SOURCE = (Resolve-Path ".\raw").Path
+$env:AGROHARITA_OUTPUT = (New-Item -ItemType Directory -Path ".\local-data\ankara-yeni" -ErrorAction Stop).FullName
+$env:AGROHARITA_SKIP_IMAGERY = "1"
 & $python tools\prepare.py
 & $python tools\worldcover.py ".\raw\worldcover"
 & $python tools\buildings.py
-& $python tools\source_check.py ".\data"
-.\test.bat ".\data"
+& $python tools\source_check.py "$env:AGROHARITA_OUTPUT"
+.\test.bat "$env:AGROHARITA_OUTPUT"
+.\ankara.bat "$env:AGROHARITA_OUTPUT"
 ```
 
 Her adımın başarıyla tamamlandığını kontrol edin. `prepare.py` akış hesabını `storm.py` üzerinden çağırır. Bina kataloğunun sürüm adresi `tools/buildings.py` içinde belirtilmiştir. Sağlayıcının bağlantıları zaman içinde değişebilir.
@@ -70,7 +73,7 @@ Her adımın başarıyla tamamlandığını kontrol edin. `prepare.py` akış he
 ## Neyi doğruluyoruz?
 
 - `tools/source_check.py` 72 iklim katmanını, kimya ızgarasını, akış yönünü, yukarı havza birikimini, yüzey akışını, 100 adet 32 × 32 arazi penceresini, günlük don serilerini ve üç derinlikteki nem ortalamalarını kaynaklarla karşılaştırır. Hazır paketi yeniden üretmeden denetlemek için son argümana o paketin klasörünü verin.
-- `test.bat` sentetik veriyle her ürünü açık tarla ve serada, sulamalı ve sulamasız koşullarda çalıştırır. Bir gerçek paket yolu verilirse sabit tohumla seçilen 20.000 tarla hücresini ve bilinen kontrol noktalarını da sınar.
+- `test.bat` sentetik veriyle her ürünü açık tarla ve serada, sulamalı ve sulamasız koşullarda çalıştırır. Dağyaka kesiti için 100 tarla hücresi sınanır. Tam Ankara paketi yolu verilirse sabit tohumla seçilen 20.000 tarla hücresini ve bilinen kontrol noktalarını da sınar.
 - Bu testler yazılım ve veri aktarımı hatalarını bulmaya yarar. Modelin hasat tahminlerini bağımsız gözlemlerle doğrulamaz.
 
 ## Paylaşım

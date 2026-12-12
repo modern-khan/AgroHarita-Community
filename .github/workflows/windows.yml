@@ -38,7 +38,8 @@ jobs:
           $allowed = @('data/crops_tr.json', 'data/Kaynaklar.md', 'data/CDLA-Permissive-2.0.txt')
           $unexpected = git -c core.quotePath=false ls-files | Where-Object {
             ($_ -match '^(data|raw|local-data|bin|obj|dist)/' -and $_ -notin $allowed) -or
-            $_ -match '\.(exe|dll|pdb|bin|tif|tiff|vrt|gz|zip|pfx|p12|key|pem|geojson|kml|kmz|gpx)$' -or
+            ($_ -match '\.(exe|dll|pdb|bin|tif|tiff|vrt|gz|zip|pfx|p12|key|pem|geojson|kml|kmz|gpx)$' -and
+              $_ -cnotin @('open-data/dagyaka.zip','open-data/buildings.zip')) -or
             $_ -match '\.agroparsel(\.|$)|(^|/)\.env(\.|$)' -or
             ($_ -match '\.json$' -and $_ -notin $allowed)
           }
@@ -49,7 +50,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Git dışında tutulmalı: $sample" }
           }
           if (git status --porcelain) { throw 'Testler çalışma ağacını değiştirdi.' }
-      - name: Windows demosunu indirilebilir dosyalara ekle
+      - name: Windows uygulamasını ve Dağyaka verisini indirilebilir dosyalara ekle
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

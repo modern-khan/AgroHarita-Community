@@ -22,7 +22,7 @@ public sealed class Satellite : IDisposable {
         catch(OutOfMemoryException){} // GDI+ also uses this for corrupt JPEG data.
         return null;
     }
-    public Satellite(TerrainModel m){geo=m.grids["satellite"];terrain=m.grids["terrain"];boundary=m.MapBoundary();}
+    public Satellite(TerrainModel m){m.grids.TryGetValue("satellite",out geo);terrain=m.grids["terrain"];boundary=m.MapBoundary();}
     Image Fetch(string path){
         Image img;
         if(images.TryGetValue(path,out img))return img;
@@ -32,6 +32,7 @@ public sealed class Satellite : IDisposable {
         return img;
     }
     public void Draw(Graphics g,RectangleF frame,Viewport v){
+        if(geo==null)return;
         var state=g.Save();
         try{
             float sx=(float)(frame.Width/v.width),sy=(float)(frame.Height/v.height);

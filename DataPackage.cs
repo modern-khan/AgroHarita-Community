@@ -34,6 +34,7 @@ public static class DataPackage {
         if(demo!=marker)
             throw new InvalidDataException("Demo ve Ankara verileri karışmış. Örnek için demo.bat, il için ankara.bat kullanın.");
         foreach(string name in Required){
+            if(name=="satellite"&&!grids.ContainsKey(name)&&!demo&&!Directory.Exists(Path.Combine(folder,"uydu")))continue;
             WeatherGrid g;
             if(!grids.TryGetValue(name,out g)||g==null||g.rows<=0||g.cols<=0||(long)g.rows*g.cols>int.MaxValue
                 ||!(g.dx>0&&g.dy>0&&g.west>=-180&&g.north<=90&&g.west+g.cols*g.dx<=180&&g.north-g.rows*g.dy>=-90)

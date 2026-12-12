@@ -6,7 +6,9 @@ TÜRKÇE
 ZIP'in tamamını yazma izniniz olan bir klasöre çıkarın.
 Windows 10 veya 11 x64 ve .NET Framework 4.8 gereklidir.
 
-Baslat.bat    Demo veya gerçek il paketi seçtirir.
+Baslat.bat    Dağyaka, yerel il paketi veya sentetik demo seçtirir.
+AcikVeri.bat  Dağyaka ve çevresi için yaklaşık 63 × 60 km gerçek veri.
+              Diğer katmanlar için Veriye erişim düğmesine basın.
 Demo.bat      Sentetik haritayı açar. İnternet veya derleme gerekmez.
 Ankara.bat    Ayrı Ankara veri paketini açar. İstenirse grids.json ve
               terrain.bin dosyalarını içeren klasörü seçin.
@@ -16,7 +18,7 @@ noktaya tıklayın. "Nokta" sekmesindeki önerileri inceleyin. "Dönem"
 menüsüyle ayı değiştirin. "Yıllık grafikler" düğmesi aylık sonuçları açar.
 
 Örnek veriler gerçek araziyi temsil etmez. Uygunluk puanı hasat tahmini
-değildir. Gerçek Ankara verisi bu pakete dahil değildir. Kaydettiğiniz
+değildir. Tam Ankara il paketi ayrıca sağlanır. Kaydettiğiniz
 .agroparsel dosyaları koordinat içerebilir.
 
 ENGLISH
@@ -24,7 +26,9 @@ ENGLISH
 Extract the entire ZIP to a writable folder. Windows 10 or 11 x64 and
 .NET Framework 4.8 are required. The interface is in Turkish.
 
-Baslat.bat    Select synthetic demo or a real province package.
+Baslat.bat    Select the Dağyaka area, a local province or synthetic data.
+AcikVeri.bat  Opens the included Dağyaka map offline (approx. 63 × 60 km).
+              See VERI_ERISIMI.md for additional layers.
 Demo.bat      Opens a synthetic example offline, with no build step.
 Ankara.bat    Opens the separate Ankara dataset. If prompted, select the
               folder containing grids.json and terrain.bin.
@@ -34,7 +38,7 @@ Click a map location and review "Nokta" (point). Select a month under
 "Dönem" (period), or open "Yıllık grafikler" for the annual charts.
 
 The demo uses synthetic data. A suitability score does not predict yield.
-The real Ankara dataset is excluded. Saved .agroparsel files may contain
+The full Ankara province is excluded. Saved .agroparsel files may contain
 location data.
 
 https://github.com/modern-khan/AgroHarita-Community

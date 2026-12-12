@@ -246,7 +246,18 @@ class ProductResultsCheck {
     static void Run(){
         const int n=20000,seed=20261206;
         var m=new TerrainModel();var random=new Random(seed);
-        if(!m.package.IsAnkara){RegionCheck(m);return;}
+        if(m.package.study_area){
+            Check(!TerrainModel.IsDemo&&m.package.IsAnkara&&m.grids["terrain"].Size==5248800,"Dagyaka extent");
+            Check(m.Contains(40.0776,32.655701)&&!m.Contains(39.5,32.655701),"study area boundary");
+            Check(new BuildingSet(Path.Combine(TerrainModel.Data,"buildings","index.json")).HasRecords,"Microsoft footprints");
+            int areaCentre=m.grids["terrain"].Cell(40.0776,32.655701);
+            Close(m.Ph(areaCentre),7.2,"SoilGrids pH units",1e-6);
+            Close(m.Carbon(areaCentre),16.1,"SoilGrids organic carbon g/kg",1e-6);
+            Close(m.Elevation(areaCentre),955.615,"Dagyaka DEM alignment",.001);
+            Check(m.LandAt(areaCentre)==LandType.Built,"Dagyaka WorldCover alignment");
+            Check(m.Trace(areaCentre).Length>0&&m.Incoming(areaCentre)>=0,"D8 runoff at Dagyaka");
+        }
+        if(!m.package.IsAnkara||m.package.study_area){RegionCheck(m);return;}
         var seen=new HashSet<int>();var sample=new List<int>();
         var gh=new GreenhouseScenario(2,80);
         var colours=CropPalette.Create(m.crops);

@@ -120,7 +120,7 @@ public sealed partial class DesktopWindow {
             eventPanel.Controls.Add(Heading("Üst havzadan gelen su   /   Tek alıcı hücre"));
             eventPanel.Controls.Add(Caption("Açık tarlada normal yağışa eklenen 35 mm’lik tek olay. Girdiler varsayımsaldır.\nEtkisi yalnızca burada hesaplanır. Ekim veya gelişim başlangıcı 1. gündür."));
             eventPanel.Controls.Add(Group(Caption("Gün"),day,Caption("Sızma sınırı (mm)"),limit,Caption("Yayılan (%)"),capture));
-            eventPanel.Controls.Add(Caption("İl içindeki üst komşulardan geçen suyun seçtiğiniz payı hücreye eşit yayılır.\nYukarı havzada yeniden sızma ve il dışından giriş hesaplanmaz. Kalan su geçer."));
+            eventPanel.Controls.Add(Caption("Çalışma alanındaki üst komşulardan geçen suyun seçtiğiniz payı hücreye eşit yayılır.\nYukarı havzada yeniden sızma ve alan dışından giriş hesaplanmaz. Kalan su geçer."));
             var eventResult=Caption("");eventResult.ForeColor=Teal;eventPanel.Controls.Add(eventResult);
             Action describe=()=>{
                 var budget=model.WaterBudget(i,k,full,roof);

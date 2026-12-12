@@ -1,4 +1,5 @@
 """Heuristic secret/path audit of all locally fetched Git refs. Never print matched values."""
+import hashlib
 import re
 import subprocess
 import sys
@@ -18,6 +19,12 @@ def matches(data):
     return [name for name, pattern in PATTERNS if pattern.search(data)]
 
 def main():
+    # The only redistribution-reviewed archives. Pin both bytes and path, including old refs.
+    approved={
+        "open-data/dagyaka.zip":"190f624f8d08e7501d8a1ad52196d4f86bc8f135ee6e24d9bd3bb2a7d8464119",
+        "open-data/buildings.zip":"cb22f34e41dd5d7a0eba8ba83ff3599b8bfd458a8517889f6d4eddb252b8331e",
+    }
+    reviewed=set()
     commits=git("rev-list","--all").decode().splitlines()
     if not commits:raise SystemExit("No history fetched")
     if git("rev-parse","--is-shallow-repository").strip()==b"true":
@@ -30,6 +37,12 @@ def main():
             mode,kind,sha,size=meta.decode().split()
             name=path.decode("utf-8","replace")
             if kind!="blob":continue
+            if name in approved and mode=="100644":
+                if (name,sha) not in reviewed:
+                    if int(size)>50_000_000 or hashlib.sha256(git("cat-file","blob",sha)).hexdigest()!=approved[name]:
+                        findings.add((name,"unreviewed data archive"))
+                    reviewed.add((name,sha))
+                continue
             if FORBIDDEN.search(name) or mode=="120000":
                 findings.add((name,"sensitive path or symlink"))
             if sha in checked:continue

@@ -63,7 +63,7 @@ public sealed partial class DesktopWindow {
         var panel=new Panel{Dock=DockStyle.Fill,BackColor=Color.White,Padding=new Padding(10)};
         colourPage.Controls.Add(panel);
         Column(colourGrid,"Renk",57,null);Column(colourGrid,"Ürün veya alan",200,null);Column(colourGrid,"Pay %",68,"F1");
-        colourGrid.Columns[2].ToolTipText="Bu rengin görünen il içi örneklerdeki yüzdesi";
+        colourGrid.Columns[2].ToolTipText="Bu rengin görünen alandaki örneklerdeki yüzdesi";
         colourGrid.CellPainting+=(o,e)=>{
             if(e.RowIndex<0||e.ColumnIndex!=0)return;
             object tag=colourGrid.Rows[e.RowIndex].Cells[0].Tag;if(!(tag is int))return;
@@ -142,7 +142,7 @@ public sealed partial class DesktopWindow {
             rgb==CropPalette.Unsuitable?"Uygunsuz · tüm puanlar 35’in altında":
             rgb==TerrainModel.InactiveColour?"Bu dönemde aktif ürün yok":
             rgb==TerrainModel.WaterColour?"Kalıcı su":
-            rgb==TerrainModel.BuiltColour?"Yapılaşmış alan · puanlanmaz":"Ankara il sınırı dışında";
+            rgb==TerrainModel.BuiltColour?"Yapılaşmış alan · puanlanmaz":"Çalışma alanı dışında";
     }
     string PairName(int pair){return model.crops[pair>>8].name_tr+" / "+model.crops[pair&255].name_tr;}
     void AddColourRow(Color colour,string name,int count,int domain){
@@ -155,7 +155,7 @@ public sealed partial class DesktopWindow {
     void ShowColours(Layer a){
         var products=Enumerable.Range(0,model.crops.Length).Where(k=>a.byCrop[k].painted>0)
             .OrderByDescending(k=>a.byCrop[k].painted).ToArray();
-        colourTitle.Text=a.domain==0?"Ankara il sınırı dışında":"İl içi örnekler   ·   Ortak %"+(100.0*a.tiedCells/a.domain).ToString("F1")+"   ·   Hassas %"+(100.0*a.fragileCells/a.domain).ToString("F1");
+        colourTitle.Text=a.domain==0?"Çalışma alanı dışında":"Alan örnekleri   ·   Ortak %"+(100.0*a.tiedCells/a.domain).ToString("F1")+"   ·   Hassas %"+(100.0*a.fragileCells/a.domain).ToString("F1");
         colourGrid.Rows.Clear();
         AddColourRow(CropPalette.Opaque(CropPalette.Shared),"3+ ortak birinci",a.groupCells-a.pairCounts.Values.Sum(),a.domain);
         foreach(var pair in a.pairCounts.OrderByDescending(item=>item.Value)){

@@ -28,6 +28,10 @@ try {
         Copy-Item -LiteralPath (Join-Path $bin $name) -Destination (Join-Path $bundle $name)
     }
     Copy-Item -LiteralPath (Join-Path $root 'docs/START.txt') -Destination $bundle
+    Copy-Item -LiteralPath (Join-Path $root 'docs/VERI_ERISIMI.md') -Destination $bundle
+    Copy-Item -LiteralPath (Join-Path $root 'data/CDLA-Permissive-2.0.txt') -Destination $bundle
+    & (Join-Path $bin 'OpenData.exe') (Join-Path $root 'open-data') (Join-Path $bundle 'open-data')
+    if ($LASTEXITCODE -ne 0) { throw 'Open data verification failed.' }
     foreach ($name in 'PRIVACY.md','SECURITY.md','NOTICE.md','CHANGELOG.md','LICENSE','NOTICE') {
         Copy-Item -LiteralPath (Join-Path $root $name) -Destination $bundle
     }
@@ -40,7 +44,7 @@ https://github.com/modern-khan/AgroHarita-Community/releases
 Source revision: https://github.com/modern-khan/AgroHarita-Community/tree/$commit
 See LICENSE, NOTICE and NOTICE.md.
 "@ | Set-Content -Encoding utf8 (Join-Path $bundle 'SOURCE.txt')
-    foreach ($name in 'Demo.bat', 'Ankara.bat', 'Baslat.bat') {
+    foreach ($name in 'Demo.bat', 'Ankara.bat', 'Baslat.bat','AcikVeri.bat') {
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot "portable/$name") -Destination $bundle
     }
     # Generate a fresh synthetic dataset in an isolated directory.
@@ -62,6 +66,14 @@ See LICENSE, NOTICE and NOTICE.md.
     $required += 'acc','chemistry','climate','dir','frost','incoming','moisture','runoff','terrain','winter' |
         ForEach-Object { "demo-data/$_.bin" }
     $required += 0..6 | ForEach-Object { "demo-data/uydu/$_/0_0.jpg" }
+    $required += 'AcikVeri.bat','VERI_ERISIMI.md','CDLA-Permissive-2.0.txt'
+    foreach ($archive in 'dagyaka.zip','buildings.zip') {
+        $prefix = if ($archive -eq 'buildings.zip') { 'open-data/buildings/' } else { 'open-data/' }
+        $approved = [IO.Compression.ZipFile]::OpenRead((Join-Path $root "open-data/$archive"))
+        try {
+            foreach ($entry in $approved.Entries) { $required += $prefix + $entry.FullName }
+        } finally { $approved.Dispose() }
+    }
     $files = Get-ChildItem -LiteralPath $extracted -File -Recurse -Force |
         ForEach-Object { $_.FullName.Substring($extracted.Length + 1).Replace('\','/') }
     if (Compare-Object -ReferenceObject $required -DifferenceObject $files -CaseSensitive) {
@@ -71,6 +83,9 @@ See LICENSE, NOTICE and NOTICE.md.
     Copy-Item -LiteralPath (Join-Path $bin 'ProductResultsCheck.exe') -Destination $tester
     & $tester --demo
     if ($LASTEXITCODE -ne 0) { throw 'The extracted Windows demo failed its regression tests.' }
+    $env:AGROHARITA_DATA = Join-Path $extracted 'open-data'
+    & $tester
+    if ($LASTEXITCODE -ne 0) { throw 'Extracted open data failed its regression tests.' }
     Copy-Item -LiteralPath $tempZip -Destination $zip -Force
     $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
     git -C $root archive --format=zip --prefix=AgroHarita-Source/ --output="$sourceZip" "$commit"

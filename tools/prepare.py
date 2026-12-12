@@ -168,7 +168,9 @@ if __name__=="__main__":
         histories()
         from storm import prepare as route_storm
         route_storm(source,dest)
-        imagery(polygon)
+        # An imagery licence is not required to build a local analytical package.
+        if (source/image_name).is_file() and os.environ.get("AGROHARITA_SKIP_IMAGERY") != "1":
+            imagery(polygon)
         (dest/"grids.json").write_text(json.dumps(specs,indent=2),encoding="utf8")
         (dest/"boundary.json").write_text(json.dumps(rings),encoding="utf8")
         (dest/"region.json").write_text(json.dumps(dict(id=region_id,name=region_name,center_lat=region_lat,center_lon=region_lon),ensure_ascii=False),encoding="utf8")

@@ -1,10 +1,10 @@
 # AgroHarita Community · v0.9.0-beta.1
 
-**Türkçe** · [English](README.en.md) · [Windows demosu](https://github.com/modern-khan/AgroHarita-Community/actions/workflows/windows.yml) · [Kullanım kılavuzu](Kullanim.md) · [Veri kaynakları](data/Kaynaklar.md)
+**Türkçe** · [English](README.en.md) · [Windows paketi](https://github.com/modern-khan/AgroHarita-Community/actions/workflows/windows.yml) · [Kullanım kılavuzu](Kullanim.md) · [Veri kaynakları](data/Kaynaklar.md) · [Veriye erişim](docs/VERI_ERISIMI.md)
 
 Ankara’da seçtiğiniz bir konumda **37 tarım ürününü** sıcaklık, su, toprak pH’ı ve eğim açısından karşılaştırın. Aynı noktada sulamanın ve sera koşullarının sıralamayı nasıl değiştirdiğini inceleyin. Uygulama Windows’ta çevrimdışı çalışır.
 
-> **İlk deneme için Ankara verisi gerekmez.** Demo, bilgisayarda üretilmiş örnek bir arazi kullanır. Gerçek bir parseli incelemek için [Ankara veri paketini](docs/VERI.md) ayrıca sağlamanız gerekir.
+> **Gerçek araziyi hemen açın.** **AcikVeri.bat** ile Dağyaka ve çevresindeki yaklaşık 63 × 60 km alanı çevrimdışı inceleyin. Azot, pH, karbon ve CEC 250 m çözünürlüklü SoilGrids verisinden gelir. Akış yönü Copernicus yüksekliklerinden hesaplanır. Tam il, uydu altlığı ve diğer katmanlar için [veriye erişim rehberini](docs/VERI_ERISIMI.md) açın.
 
 ![Ürün renkleri açıkken sentetik arazide bir noktanın konumu, akış yolu ve en yüksek puanlı altı ürün](docs/preview.png)
 
@@ -16,8 +16,8 @@ Ankara’da seçtiğiniz bir konumda **37 tarım ürününü** sıcaklık, su, t
 
 | Amacınız | Nasıl başlarsınız? |
 | --- | --- |
-| Derlemeden denemek | [Windows x64](https://github.com/modern-khan/AgroHarita-Community/actions/workflows/windows.yml) sayfasında son başarılı `main` çalışmasını açın. **Artifacts** bölümünde `AgroHarita-Windows-x64-…` arşivini indirin. Önce bu arşivi, sonra içindeki `AgroHaritaAnkara-Windows-x64.zip` dosyasını çıkarın. **Baslat.bat** ile açıp demo için **Hayır** seçin. |
-| Kaynak koddan çalıştırmak | Depoyu klonlayın veya **Code → Download ZIP** ile indirip çıkarın. Proje klasöründeki **demo.bat** dosyası Windows’un C# derleyicisini kullanır ve uygulamayı açar. |
+| Derlemeden denemek | [Windows x64](https://github.com/modern-khan/AgroHarita-Community/actions/workflows/windows.yml) sayfasında son başarılı `main` çalışmasını açın. **Artifacts** bölümünde `AgroHarita-Windows-x64-…` arşivini indirin. Önce bu arşivi, sonra içindeki `AgroHaritaAnkara-Windows-x64.zip` dosyasını çıkarın. **Baslat.bat** üzerinden **Dağyaka ve çevresi**, il paketi veya sentetik demo seçeneklerinden birini seçin. |
+| Kaynak koddan çalıştırmak | Depoyu klonlayın veya **Code → Download ZIP** ile indirip çıkarın. Proje klasöründeki **acikveri.bat** dosyası Windows’un C# derleyicisini kullanır ve uygulamayı açar. |
 | Kendi Ankara verinizi açmak | **Ankara.bat** dosyasını çalıştırın. Klasör seçicisi açıldığında `grids.json` ile `terrain.bin` dosyalarını içeren klasörü seçin. [Dosya düzeni ve veri hazırlama](docs/VERI.md) |
 
 GitHub Actions için depoya erişen bir hesapla oturum açın. Windows ZIP’ini açmadan önce [SHA-256 kontrolünü](docs/INDIRME.md) yapın. [Sürümler](https://github.com/modern-khan/AgroHarita-Community/releases) sayfasında bir sürüm yayımlandığında aynı dosyaları tek tek de indirebilirsiniz. İndirme süresi dolarsa kaynak koddan çalıştırın.
@@ -31,7 +31,7 @@ Ankara paketinin yolunu doğrudan da verebilirsiniz. Örneğin iki proje klasör
 3. **Dönem** menüsünden bir ay seçin. **Yıllık grafikler** ile diğer ayları, **Don haritası** ile dış ortamda seçilen sıcaklık eşiğine ulaşılan yılların oranını inceleyin.
 4. **Sera senaryosu** ile sıcaklık farkını ve ışık geçirgenliğini değiştirin. **3B parsel** açık tarlada tek bir yağış olayından sonra çatı ve arazi akışını gösterir.
 
-Gerçek Ankara paketinde Dağyaka işareti, 2021 arazi örtüsünde yapılaşmış bir hücreye düşer. Yakında puanlanabilen bir örnek için **Yakındaki tarlayı göster** düğmesini kullanın.
+Dağyaka kesitinde ve tam il paketinde Dağyaka işareti, 2021 arazi örtüsünde yapılaşmış bir hücreye düşer. Yakında puanlanabilen bir örnek için **Yakındaki tarlayı göster** düğmesini kullanın.
 
 ## Sonuçları yorumlarken
 
@@ -52,12 +52,12 @@ Uygulamayı kapatıp kaynak klasöründe PowerShell açın. Aşağıdaki veri yo
 
 | Komut | Sonuç |
 | --- | --- |
-| `.\build.bat` | Uygulamayı ve sentetik veriyi `bin\` altında oluşturur. |
-| `.\test.bat` | Katalog, koordinat, harita, sıralama, don, su dengesi ve parsel testlerini çalıştırır. |
+| `.\build.bat` | `bin\` altında uygulamayı derler, açık verinin bütünlüğünü doğrular ve sentetik örneği oluşturur. |
+| `.\test.bat` | Dağyaka kesitinde 100 tarla hücresini kontrol eder. Katalog, koordinat, harita, sıralama, don, su dengesi ve parsel testlerini çalıştırır. |
 | `.\test.bat "..\AgroHaritaAnkara\data"` | Ayrıca Ankara paketindeki 20.000 tarla hücresini ve bilinen kontrol noktalarını sınar. |
 | `.\tools\package.ps1` | Derleme ve testlerden sonra taşınabilir ZIP’i `dist\` altında oluşturur. İçeriği denetler, ZIP’i açıp testleri tekrar çalıştırır. |
 
-[Windows iş akışı](.github/workflows/windows.yml) her gönderim ve çekme isteğinde derleme ve test yapar. Gönderimlerde ayrı bir Windows makinesi ZIP’leri doğrular ve üç başlatıcıyı sınar. Ana dalda testleri geçen dosyalar yeniden derlenmeden taslağa taşınır. Gerçek veriler yalnızca yerelde sınanır. [Katkı rehberi](CONTRIBUTING.md)
+[Windows iş akışı](.github/workflows/windows.yml) her gönderim ve çekme isteğinde derleme ve test yapar. Gönderimlerde ayrı bir Windows makinesi ZIP’leri doğrular ve dört başlatıcıyı sınar. Ana dalda testleri geçen dosyalar yeniden derlenmeden taslağa taşınır. Tam il paketi yalnızca yerelde sınanır. [Katkı rehberi](CONTRIBUTING.md)
 
 **Önceki sürümde ortak birincilikler neden önemliydi?** [Yerel testte](tools/ProductResultsCheck.cs) kullanılan 20.000 hücrenin 16.807’sinde sulamasız açık tarla senaryosunda buğday ve tritikale aynı en yüksek puanı aldı. Bu sayı yalnızca test örneklemini ve varsayılan ayarları kapsar. Bu sayı önceki yalnız minimum puan algoritmasına aittir. Yeni ikincil geometrik puan eşitlikleri ayırır; harita ve liste aynı sıralamayı kullanır.
 
@@ -78,4 +78,4 @@ Uygulamayı kapatıp kaynak klasöründe PowerShell açın. Aşağıdaki veri yo
 
 ## Yayın adayı
 
-[Kurulum ve test](docs/YAYIN_KONTROL.md) · [Sürüm notları](CHANGELOG.md) · [Gizlilik](PRIVACY.md) · [Güvenlik](SECURITY.md) · [Haklar ve veri lisansları](NOTICE.md). Beta araştırma, eğitim ve ön değerlendirme içindir. Bağımsız saha doğrulaması ilk beta için önkoşul değildir; sonuçlar kesin hasat veya sulama talimatı değildir. Gerçek veriler ayrıca hazırlanır; bu depoda dağıtılmaz. Community lisansı: [AGPL-3.0-only](LICENSE). [Ticari model ve lisans stratejisi](docs/LICENSING.md). Aynı Release içindeki AgroHarita-Source.zip ücretsiz edinilebilir.
+[Kurulum ve test](docs/YAYIN_KONTROL.md) · [Sürüm notları](CHANGELOG.md) · [Gizlilik](PRIVACY.md) · [Güvenlik](SECURITY.md) · [Haklar ve veri lisansları](NOTICE.md). Beta araştırma, eğitim ve ön değerlendirme içindir. Bağımsız saha doğrulaması ilk beta için önkoşul değildir. Sonuçlar kesin hasat veya sulama talimatı değildir. [Dağyaka veri kaydı](open-data/README.md) · [Community lisansı](LICENSE). [Ticari model ve lisans stratejisi](docs/LICENSING.md). Aynı Release içindeki AgroHarita-Source.zip ücretsiz edinilebilir.

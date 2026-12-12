@@ -40,7 +40,7 @@ def validate_sizes(folder):
            "frost.bin":2*days*cells("frost"),"incoming.bin":4*cells("hydro"),"acc.bin":4*cells("hydro"),"dir.bin":cells("hydro")}
     for name,size in sizes.items():
         if (folder/name).stat().st_size!=size:raise ValueError("Grid size mismatch: "+name)
-    cells("satellite")
+    if "satellite" in g:cells("satellite")
 def build(folder,out,rights):
     if not rights:raise ValueError("Explicit --rights-reviewed required; read NOTICE.md first")
     if out.exists() or out.with_suffix(out.suffix+".sha256").exists():raise FileExistsError(out)

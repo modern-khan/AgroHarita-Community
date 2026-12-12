@@ -1,6 +1,6 @@
 # AgroHarita Ankara
 
-İlk kurulum için [başlangıç kılavuzunu](README.md) izleyin. **demo.bat** sentetik örneği, **ankara.bat** gerçek veri paketini açar. Aşağıdaki koordinatlar, çözünürlükler ve kaynaklar tam Ankara paketine aittir. Demoda yalnızca küçük bir örnek alan vardır.
+İlk kurulum için [başlangıç kılavuzunu](README.md) izleyin. **acikveri.bat** [Dağyaka çevresini](docs/VERI_ERISIMI.md), **demo.bat** sentetik örneği, **ankara.bat** ayrı il paketini açar. Aşağıdaki koordinatlar, çözünürlükler ve kaynaklar tam Ankara paketine aittir. Demoda yalnızca küçük bir örnek alan vardır.
 
 ## Konum ve dönem seçme
 

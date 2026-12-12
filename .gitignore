@@ -12,6 +12,8 @@
 *.bak
 *.tmp
 *.zip
+!/open-data/dagyaka.zip
+!/open-data/buildings.zip
 *.7z
 *.bin
 *.gz

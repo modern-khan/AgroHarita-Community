@@ -6,6 +6,7 @@ namespace AgroHarita {
 // One province per process. Old Ankara packages need no migration.
 public sealed class RegionPackages {
     public string id,name;
+    public bool study_area;
     public double center_lat,center_lon;
     public bool IsAnkara{get{return id=="TR-06";}}
     public static RegionPackages Load(string folder,bool demo){

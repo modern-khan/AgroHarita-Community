@@ -56,5 +56,6 @@ function Test-PortableLauncher {
 # No machine-local data, developer environment variables or existing installation needed.
 Test-PortableLauncher 'Baslat.bat' 'AgroHarita v0.9.0-beta.1' ''
 Test-PortableLauncher 'Demo.bat' 'AgroHarita Ankara*v0.9.0-beta.1*DEMO*' (Join-Path $dest 'missing')
+Test-PortableLauncher 'AcikVeri.bat' 'AgroHarita Dağyaka*v0.9.0-beta.1*Açık veri*' (Join-Path $folder 'demo-data')
 Test-PortableLauncher 'Ankara.bat' 'AgroHarita Ankara açılamadı' (Join-Path $folder 'demo-data')
-Write-Host 'PASS: source identity, version, Turkish path, chooser, demo and rejection of synthetic provincial data.'
+Write-Host 'PASS: source identity, version, Turkish path, chooser, Dagyaka, demo and rejection of synthetic provincial data.'

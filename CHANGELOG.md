@@ -5,6 +5,6 @@
 - Işık/su senaryosu, saha CSV metrikleri, Monte Carlo ve günlük/saatlik hava CSV.
 - Deneysel GDD/kök gelişimi, hidrolik toprak senaryosu, Sentinel-2 spektral indeksleri ve il bazlı veri paketi desteği.
 - Windows x64 portable başlatıcı, SHA-256, sürüm bilgisi, yayın belgeleri, Git geçmişi denetimi ve taslak release iş akışı.
-- Gerçek veriler ayrı; saha kalibrasyonu, gerçek il ve spektral veri uçtan uca testleri bekliyor. Otomatik güncelleme, imzalı exe ve tam Türkiye haritası yok.
+- Dağyaka çevresinin dağıtıma uygun kaynaklardan hazırlanan kesiti, yerel D8 akış hesabı, Microsoft bina katmanı, açık veri başlatıcısı ve çevrimdışı erişim rehberi eklendi. Tam il paketi ayrıdır. Saha kalibrasyonu ve bağımsız spektral doğrulama bekliyor.
 
 - Community için AGPL-3.0-only lisansı ve karşılık gelen kaynak arşivi dağıtıma eklenir.

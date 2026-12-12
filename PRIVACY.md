@@ -1,6 +1,6 @@
 # Gizlilik / Privacy
 
-AgroHarita Windows masaüstü beta uygulamasının temel analizleri yerelde, çevrimdışı çalışır. Uygulama tarafından kullanıcı hesabı, telemetri veya otomatik veri yüklemesi amaçlanmaz. Veri hazırlama betikleri (ör. buildings.py) ayrı çalıştırılır ve sağlayıcıya ağ isteği gönderebilir; GitHub da kendi hizmet koşullarına tabidir.
+AgroHarita Windows masaüstü beta uygulamasının temel analizleri yerelde, çevrimdışı çalışır. Uygulama tarafından kullanıcı hesabı, telemetri veya otomatik veri yüklemesi amaçlanmaz. Veriye erişim rehberindeki bağlantılar tıklandığında tarayıcı açılır. Veri hazırlama betikleri (buildings.py ve open_area.py) ayrı çalıştırılır ve sağlayıcıya ağ isteği gönderebilir. GitHub da kendi hizmet koşullarına tabidir.
 
 Koordinatlar, bina yerleşimi, pH ve saha ölçümleri kişiye/işletmeye bağlanabilir. .agroparsel, CSV ve crops.local.json gibi yerel dosyaları paylaşmadan önce denetleyin. Kullanıcı bu dosyaların yedeklenmesi ve silinmesinden sorumludur. Hata bildirimine gerçek parsel koordinatı, özel dosya yolu, erişim anahtarı veya kişisel ölçüm eklemeyin. Örnek için sentetik demoyu kullanın.
 

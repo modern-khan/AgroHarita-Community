@@ -51,7 +51,8 @@ public sealed partial class DesktopWindow {
         body.Controls.Add(mapPanel);body.Controls.Add(sidebar);
         sidebar.Controls.Add(tabs);
         var actions=Bar();actions.Dock=DockStyle.Bottom;actions.BackColor=Pale;
-        actions.Controls.AddRange(new Control[]{annualButton,microButton,ButtonFor("Kaynaklar",ShowSources)});
+        actions.Controls.AddRange(new Control[]{annualButton,microButton,ButtonFor("Kaynaklar",ShowSources),
+            ButtonFor("Veriye erişim",()=>Program.ShowGuide(this))});
         sidebar.Controls.Add(actions);
         var point=new TabPage("Nokta");var area=new TabPage("Alan özeti");var details=new TabPage("Arazi ve iklim");
         tabs.TabPages.AddRange(new[]{point,area,details});
@@ -81,7 +82,7 @@ public sealed partial class DesktopWindow {
         Column(areaGrid,"Ürün",105,null);Column(areaGrid,"Pay %",60,"F1");
         Column(areaGrid,"Tek",72,"N0");Column(areaGrid,"Ortak",72,"N0");Column(areaGrid,"ET %",68,"N0");
         areaGrid.Width=368;areaPanel.Controls.Add(areaGrid);
-        areaGrid.Columns[1].ToolTipText="Tüm il içi örnekler üzerinden hesaplanan pay";
+        areaGrid.Columns[1].ToolTipText="Görünen alandaki tüm örnekler üzerinden hesaplanan pay";
         areaPanel.Resize+=(o,e)=>ResizeArea();
         areaPanel.VisibleChanged+=(o,e)=>{if(areaPanel.Visible)ResizeArea();};
         mapPanel.Controls.Add(map);map.Dock=DockStyle.Fill;
@@ -116,6 +117,7 @@ public sealed partial class DesktopWindow {
         var credit=new Label{Dock=DockStyle.Bottom,AutoSize=false,Font=new Font(Font.FontFamily,8),ForeColor=Ink,BackColor=Pale,
             TextAlign=ContentAlignment.MiddleLeft,Padding=new Padding(5,0,0,0),
             Text=TerrainModel.IsDemo?"DEMO  •  Sentetik arazi ve iklim. Tarımsal kararlar için kullanmayın.":
+                !imagery.Enabled?"Copernicus DEM · ISRIC SoilGrids · CHELSA · ERA5-Land · GCN250 · ESA WorldCover 2021  |  Ayrıntılar için Veriye erişim":
                 "EOxCloudless © EOX IT Services GmbH · cloudless.eox.at   |   Contains modified Copernicus Sentinel data 2024"};
         mapPanel.Controls.Add(credit);
         mapPanel.Resize+=(o,e)=>{
@@ -179,15 +181,17 @@ public sealed partial class DesktopWindow {
     }
     void ShowSources(){
         if(TerrainModel.IsDemo){
-            MessageBox.Show(this,"Demo alanı, iklim, toprak, don serileri ve yer örtüsü bilgisayarda üretilmiştir. Koordinatlar yalnızca arayüzü denemek içindir. Gerçek arazi analizi için Ankara veri paketiyle ankara.bat kullanın.","Sentetik veri");
+            MessageBox.Show(this,"Demo alanı, iklim, toprak, don serileri ve yer örtüsü bilgisayarda üretilmiştir. Koordinatlar yalnızca arayüzü denemek içindir. Dağyaka için AcikVeri.bat dosyasını açın.","Sentetik veri");
             return;
         }
         string soil=LabPh.HasValue?string.Format("pH için girdiğiniz {0:F1} ölçümü kullanılıyor.",LabPh.Value):"pH için harita tahmini kullanılıyor.";
         MessageBox.Show(this,"Arazi • Copernicus DEM GLO-30, yaklaşık 30 m. Eğim ve bakı yükseklikten türetilir.\n\n"+
-            "Toprak • OpenLandMap pH ve organik karbon, 0–30 cm, 2020–2022, 30 m. Azot ve katyon değişim kapasitesi SoilGrids 2.0, 0–30 cm, 250 m. "+soil+"\n\n"+
-            "Su • HydroSHEDS akış yönü yaklaşık 90 m, GCN250 eğri numarası 250 m. Gelen su 35 mm örnek yağış içindir.\n\n"+
+            (model.package.study_area?"Toprak • ISRIC SoilGrids 2.0, pH, organik karbon, azot ve katyon değişim kapasitesi. 0–30 cm, 250 m. ":
+            "Toprak • OpenLandMap pH ve organik karbon, 0–30 cm, 2020–2022, 30 m. Azot ve katyon değişim kapasitesi SoilGrids 2.0, 0–30 cm, 250 m. ")+soil+"\n\n"+
+            (model.package.study_area?"Su • Copernicus DEM’den yerel D8 akışı, yaklaşık 90 m. Kesit dışından gelen su yok sayılır. Akış düzlük ve çukurlarda durabilir. ":
+            "Su • HydroSHEDS akış yönü yaklaşık 90 m. ")+"GCN250 eğri numarası 250 m. Gelen su 35 mm örnek yağış içindir.\n\n"+
             "İklim • CHELSA 1981–2010 aylık normalleri, yaklaşık 1 km. Dış ortam donu ve toprak nemi ERA5-Land 1991–2020, yaklaşık 9 km.\n\n"+
-            "Görüntü • EOX Sentinel-2, 2024, yaklaşık 10 m. Yakınlaştırma iklim ve toprak girdilerinin çözünürlüğünü artırmaz.\n\n"+
+            (imagery.Enabled?"Görüntü • EOX Sentinel-2, 2024, yaklaşık 10 m. ":"Uydu görüntüsü bu pakette bulunmuyor. ")+"Yakınlaştırma iklim ve toprak girdilerinin çözünürlüğünü artırmaz.\n\n"+
             "Arazi örtüsü • ESA WorldCover 2021 v200, 10 m; arazi hücresine baskın sınıf alınır. Tarla hücrelerinde eksik toprak girdileri en çok iki kaynak hücresi uzaktaki tarla değerinden tahmin edilebilir.\n\n"+
             "Ön eleme • Puan, ısı, su, pH ve eğim bileşenlerinin en düşüğüdür. S1–N eşikleri uygulamaya özgüdür. Azot, karbon, CEC ve ıslaklık indisi ayrı göstergelerdir.\n\n"+
             "Su • Aylık iklimden üretilen günlük senaryo, FAO-56 Kc ve kök stresi. kg/da, yerel susuzluk stresi olmayan verim ve Ky gerektirir. Bağımsız parsel doğrulaması yok. Sera ışınımı ayrı gösterilir.","Veri kaynakları ve model sınırları");
@@ -289,13 +293,13 @@ public sealed partial class DesktopWindow {
         int total=Math.Max(1,layer.domain),active=layer.classes.Sum();
         bool automatic=SelectedCrop<0;
         summary.Text=(cover==null?"Açık tarla":"Sera")+"   /   "+crop.Text+"   /   "+mapPeriod.Text+
-            string.Format("\nİl içi örnek {0:N0}   ·   Puanlanan {1:N0}\nEksik {2:N0}   ·   Dönem dışı {3:N0}",layer.domain,active,layer.missing,layer.inactive);
+            string.Format("\nAlan örneği {0:N0}   ·   Puanlanan {1:N0}\nEksik {2:N0}   ·   Dönem dışı {3:N0}",layer.domain,active,layer.missing,layer.inactive);
         summary.Text+=string.Format("\nSu {0:N0}   ·   Yapılaşma {1:N0}\nKomşu tarla tahmini kullanılan {2:N0}",layer.lakes,layer.built,layer.estimated);
         if(LabPh.HasValue)summary.Text+="\nTek hücrede ölçülen pH   "+LabPh.Value.ToString("F1");
         if(active>0)summary.Text+=string.Format("\nOrtalama uygunluk {0:F1}/100\nS1 %{1}   S2 %{2}   S3 %{3}   N %{4}",layer.averageScore,
             Share(100.0*layer.classes[0]/total),Share(100.0*layer.classes[1]/total),Share(100.0*layer.classes[2]/total),Share(100.0*layer.classes[3]/total));
-        summary.Text+=automatic?string.Format("\n\nOrtak birincilik olan örnek  {0:N0}\nBirincilik payı tüm il içi örneklere göredir. Eşit birinciler bir örneği eşit paylaşır. 35 altı pay almaz. ET %, karşılanan sezonluk su talebidir.",layer.tiedCells):
-            "\nPay, görünen il içi örneklerin puanlanan yüzdesidir.";
+        summary.Text+=automatic?string.Format("\n\nOrtak birincilik olan örnek  {0:N0}\nBirincilik payı alandaki tüm örneklere göredir. Eşit birinciler bir örneği eşit paylaşır. 35 altı pay almaz. ET %, karşılanan sezonluk su talebidir.",layer.tiedCells):
+            "\nPay, görünen alandaki örneklerin puanlanan yüzdesidir.";
         areaGrid.Rows.Clear();areaGrid.Columns[3].Visible=automatic;
         areaGrid.Columns[2].HeaderText=automatic?"Tek":"Örnek";
         areaGrid.Columns[1].HeaderText=automatic?"Birinci %":"Pay %";

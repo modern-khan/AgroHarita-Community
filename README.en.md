@@ -1,10 +1,10 @@
 # AgroHarita Community · v0.9.0-beta.1
 
-[Türkçe](README.md) · **English** · [Windows demo](https://github.com/modern-khan/AgroHarita-Community/actions/workflows/windows.yml) · [User guide in Turkish](Kullanim.md) · [Data sources](data/Kaynaklar.md)
+[Türkçe](README.md) · **English** · [Windows download](https://github.com/modern-khan/AgroHarita-Community/actions/workflows/windows.yml) · [User guide in Turkish](Kullanim.md) · [Data sources](data/Kaynaklar.md)
 
 Compare **37 crops** at a location in Ankara Province, Türkiye. Explore how temperature, water availability, soil pH and slope affect the rankings. Switch between rainfed, irrigated and greenhouse scenarios without moving the selected point. The desktop app runs offline on Windows.
 
-> **No Ankara data is required to try the app.** The demo uses synthetic terrain and weather. To assess a real location you need the [separate Ankara dataset](docs/VERI.md).
+> **Open a real study area offline.** Run **AcikVeri.bat** to explore roughly 63 × 60 km around Dağyaka, Ankara. SoilGrids supplies soil properties at 250 m. Local D8 routing uses Copernicus elevation. See the [data guide](docs/VERI_ERISIMI.md) for other layers and the [distribution record](NOTICE.md) for credits and licences.
 
 ![The synthetic demo showing crop colours, a selected location, a runoff path and the top six candidates](docs/preview.png)
 
@@ -16,8 +16,8 @@ Use **Windows 10 or 11 x64** with **.NET Framework 4.8**. The interface is in Tu
 
 | Goal | Steps |
 | --- | --- |
-| Try the compiled demo | In [Windows x64](https://github.com/modern-khan/AgroHarita-Community/actions/workflows/windows.yml), open a successful `main` run. Under **Artifacts**, download `AgroHarita-Windows-x64-…`, extract it and [verify the checksums](docs/INDIRME.md). Extract the inner `AgroHaritaAnkara-Windows-x64.zip` into a writable folder and run **Demo.bat**. |
-| Run from source | Clone the repository or extract **Code → Download ZIP**. Run **demo.bat** in the project folder. It builds the app with the Windows C# compiler and launches the demo. |
+| Try the compiled app | In [Windows x64](https://github.com/modern-khan/AgroHarita-Community/actions/workflows/windows.yml), open a successful `main` run. Under **Artifacts**, download `AgroHarita-Windows-x64-…`, extract it and [verify the checksums](docs/INDIRME.md). Extract the inner `AgroHaritaAnkara-Windows-x64.zip` into a writable folder and run **Baslat.bat**. |
+| Run from source | Clone the repository or extract **Code → Download ZIP**. Run **acikveri.bat** in the project folder. It builds the app with the Windows C# compiler and launches the Dağyaka map. |
 | Load real Ankara data | Run **Ankara.bat**. When prompted, select the folder containing `grids.json` and `terrain.bin`. See the [dataset layout and preparation notes](docs/VERI.md) in Turkish. |
 
 Sign in to GitHub with access to the repository for Actions downloads. After publication, the same files are available separately on the [Releases page](https://github.com/modern-khan/AgroHarita-Community/releases). If the artifact has expired, use the source build.
@@ -54,12 +54,12 @@ Close the app before running these commands in PowerShell from the repository ro
 
 | Command | Result |
 | --- | --- |
-| `.\build.bat` | Builds the app and synthetic data in `bin\`. |
+| `.\build.bat` | Builds the app and prepares Dağyaka and synthetic data in `bin\`. |
 | `.\test.bat` | Tests the catalogue, coordinates, maps, rankings, frost, water balance and plot calculations. |
 | `.\test.bat "..\AgroHaritaAnkara\data"` | Also checks 20,000 cropland cells and reference locations in the real dataset. |
 | `.\tools\package.ps1` | Builds and tests the app, creates a portable ZIP in `dist\`, checks its file list and tests the extracted copy. |
 
-The [Windows workflow](.github/workflows/windows.yml) runs on pushes and pull requests. Successful pushes to `main` and manual runs on `main` also upload the portable demo. Real data tests run locally. See [Contributing](CONTRIBUTING.md) in Turkish.
+The [Windows workflow](.github/workflows/windows.yml) runs on pushes and pull requests. Successful pushes to `main` and manual runs on `main` also upload the portable app. Full province tests run locally. See [Contributing](CONTRIBUTING.md) in Turkish.
 
 **Historical ties (before secondary ranking)** · In a [local test](tools/ProductResultsCheck.cs) of 20,000 cells, wheat and triticale shared first place in 16,807 cells under rainfed outdoor conditions. This count applies only to the test sample and its default settings. Check the limiting factors for both crops when scores are tied.
 
@@ -71,4 +71,4 @@ The [Windows workflow](.github/workflows/windows.yml) runs on pushes and pull re
 
 ## Release candidate
 
-The Community edition includes coupled plot light/water scenarios, validation CSV, Monte Carlo, secondary crop ranking, weather CSV, GDD/root growth, hydraulic soil, Sentinel-2 indices and province-specific data package support. These are experimental; real provinces and Sentinel scenes have not been independently validated. [Release notes](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Rights and data terms](NOTICE.md) · [Release checklist](docs/YAYIN_KONTROL.md). Community is AGPL-3.0-only; download matching corresponding source (AgroHarita-Source.zip) without charge from the release. See [licensing strategy](docs/LICENSING.md). Download only authorised builds; real datasets are not included.
+The Community edition includes coupled plot light/water scenarios, validation CSV, Monte Carlo, secondary crop ranking, weather CSV, GDD/root growth, hydraulic soil, Sentinel-2 indices and province-specific data package support. These are experimental; real provinces and Sentinel scenes have not been independently validated. [Release notes](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Rights and data terms](NOTICE.md) · [Release checklist](docs/YAYIN_KONTROL.md). Community is AGPL-3.0-only; download matching corresponding source (AgroHarita-Source.zip) without charge from the release. See [licensing strategy](docs/LICENSING.md). Download only authorised builds; the full provincial dataset is separate.

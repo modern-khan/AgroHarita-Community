@@ -242,7 +242,7 @@ public sealed partial class DesktopWindow : Form {
         update();
     }
     public DesktopWindow(TerrainModel m){
-        model=m;map.model=m;Text="AgroHarita "+model.package.name+" • "+ReleaseInfo.Version+(TerrainModel.IsDemo?TerrainModel.DemoLabel:" • İl geneli");Font=new Font("Segoe UI",10);BackColor=Color.White;ForeColor=Ink;
+        model=m;map.model=m;Text="AgroHarita "+model.package.name+" • "+ReleaseInfo.Version+(TerrainModel.IsDemo?TerrainModel.DemoLabel:model.package.study_area?" • Açık veri":" • İl geneli");Font=new Font("Segoe UI",10);BackColor=Color.White;ForeColor=Ink;
         var icon=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"assets","agroharita.ico");if(File.Exists(icon))Icon=new Icon(icon);
         Size=new Size(1300,840);MinimumSize=new Size(790,570);StartPosition=FormStartPosition.CenterScreen;AutoScaleMode=AutoScaleMode.Dpi;
         var body=new Panel{Dock=DockStyle.Fill};Controls.Add(body);
@@ -363,7 +363,7 @@ public sealed partial class DesktopWindow : Form {
         var r=model.region;
         double x=(lon-r.bbox.west)*3600+.5,y=(r.bbox.north-lat)*3600+.5;
         if(x<0||x>=r.width||y<0||y>=r.height||!model.Contains(lat,lon)){
-            coordinateMessage.Text=TerrainModel.IsDemo?"Bu koordinat demo alanı dışında.":"Bu koordinat seçilen il sınırı dışında.";return;
+            coordinateMessage.Text=TerrainModel.IsDemo?"Bu koordinat demo alanı dışında.":"Bu koordinat seçilen çalışma alanı dışında.";return;
         }
         coordinateMessage.Text="";tabs.SelectedIndex=0;map.FocusLocation(x/r.width,y/r.height,(int)y*r.width+(int)x);
     }
@@ -454,7 +454,7 @@ public sealed partial class DesktopWindow : Form {
         if(lab.Checked&&map.pinned!=labCell)lab.Checked=false;
         lab.Enabled=map.pinned>=0&&model.Inside(i)&&model.LandAt(i)!=LandType.Built&&model.LandAt(i)!=LandType.Water;
         if(!model.Inside(i)){
-            ClearResults("İl sınırları içinde bir nokta seçin.");return;
+            ClearResults("Harita sınırları içinde bir nokta seçin.");return;
         }
         bool available=model.Available(i,LabPh);
         annualButton.Enabled=renderRequest==null;
@@ -504,7 +504,7 @@ public sealed partial class DesktopWindow : Form {
             +"\nOrg. karbon   "+Number(soil.carbon,"F1")+" g/kg"
             +"\nCEC   "+Number(soil.cec,"F1")+" cmol(c)/kg"
             +"\n\n35 mm yağışta yüzey akışı\n"+Number(model.StormRunoff(soil.cn),"F1")+" mm (ortalama ön nem)"
-            +"\nÜstten gelen su   "+Number(model.Incoming(i),"N0")+" m³\n(90 m hücreye, il içi katkı)"
+            +"\nÜstten gelen su   "+Number(model.Incoming(i),"N0")+" m³\n"+(model.package.study_area?"(D8 · yalnız kesit içi katkı)":"(90 m hücreye, il içi katkı)")
             +(TerrainModel.IsDemo?"\nÖrnek akış   ":"\n2021 ort. akış   ")+Number(model.Runoff(i),"F3")+" mm/gün"
             +"\nIslaklık indisi   "+Number(model.Twi(i),"F1")
             +"\n\nToprak nemi • "+climateMonth.Text+(TerrainModel.IsDemo?"\nÖrnek değerler (m³/m³)":"\n1991–2020 ortalaması (m³/m³)")
@@ -576,6 +576,55 @@ public sealed partial class DesktopWindow : Form {
     }
 }
 static class Program {
+    static DialogResult ChooseData(string area){
+        using(var form=new Form{Text="AgroHarita "+ReleaseInfo.Version,StartPosition=FormStartPosition.CenterScreen,
+            Font=new Font("Segoe UI",10),AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
+            FormBorderStyle=FormBorderStyle.FixedDialog,MinimizeBox=false,MaximizeBox=false,BackColor=Color.White}){
+            var list=new FlowLayoutPanel{AutoSize=true,FlowDirection=FlowDirection.TopDown,WrapContents=false,Padding=new Padding(20)};
+            list.Controls.Add(new Label{AutoSize=true,Text="Çalışma alanı seçin",Font=new Font(form.Font.FontFamily,15,FontStyle.Bold)});
+            var open=new Button{Text="Dağyaka ve çevresi   ·   Açık veri   ·   63 × 60 km",DialogResult=DialogResult.OK,
+                BackColor=Color.FromArgb(12,100,84),ForeColor=Color.White,Enabled=File.Exists(Path.Combine(area,"region.json"))};
+            var other=new Button{Text="Bilgisayarımdaki bir il paketini aç",DialogResult=DialogResult.Yes};
+            var demo=new Button{Text="Sentetik demoyu dene",DialogResult=DialogResult.No};
+            foreach(var button in new[]{open,other,demo}){
+                button.FlatStyle=FlatStyle.Flat;button.Size=new Size(form.Font.Height*24,form.Font.Height*2+8);
+                list.Controls.Add(button);
+            }
+            var guide=new LinkLabel{AutoSize=true,Text="Veri kaynakları ve indirme adımları",Padding=new Padding(0,7,0,7)};
+            guide.LinkClicked+=(s,e)=>ShowGuide(form);
+            list.Controls.Add(guide);
+            list.Controls.Add(new Label{AutoSize=true,Text="Ön değerlendirme içindir. Saha doğrulaması tamamlanmadı."});
+            form.Controls.Add(list);form.AcceptButton=open;
+            return form.ShowDialog();
+        }
+    }
+    public static void ShowGuide(Form parent){
+        var path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"VERI_ERISIMI.md");
+        if(!File.Exists(path)){MessageBox.Show(parent,"VERI_ERISIMI.md bulunamadı. Paketin tamamını çıkarın.");return;}
+        using(var form=new Form{Text="Veriye erişim  •  AgroHarita",Size=new Size(790,650),StartPosition=FormStartPosition.CenterParent,
+            Padding=new Padding(20),BackColor=Color.White}){
+            var box=new RichTextBox{Dock=DockStyle.Fill,BorderStyle=BorderStyle.None,ReadOnly=true,BackColor=Color.White,
+                Font=new Font("Segoe UI",11),DetectUrls=true,AccessibleName="Veri kaynakları ve indirme adımları"};
+            form.Controls.Add(box);
+            using(var bold=new Font(box.Font.FontFamily,13,FontStyle.Bold)){
+                foreach(var line in File.ReadAllLines(path)){
+                    bool heading=line.StartsWith("#");
+                    box.SelectionFont=heading?bold:box.Font;
+                    box.SelectionColor=heading?Color.FromArgb(12,100,84):Color.FromArgb(28,50,56);
+                    box.AppendText(System.Text.RegularExpressions.Regex.Replace(line.TrimStart('#',' ').Replace("`",""),
+                        @"\[([^\]]+)\]\((https://[^)]+)\)","$1\n$2\n")+"\n");
+                }
+                box.LinkClicked+=(s,e)=>{
+                    Uri url;
+                    if(Uri.TryCreate(e.LinkText,UriKind.Absolute,out url)&&url.Scheme=="https"){
+                        try{System.Diagnostics.Process.Start(url.AbsoluteUri);}
+                        catch(Exception ex){MessageBox.Show(form,ex.Message);}
+                    }
+                };
+                box.Select(0,0);box.ScrollToCaret();form.ShowDialog(parent);
+            }
+        }
+    }
     [DllImport("user32.dll")]static extern bool SetProcessDpiAwarenessContext(IntPtr value);
     [STAThread]static void Main(string[] args){
         try{SetProcessDpiAwarenessContext(new IntPtr(-4));}catch(EntryPointNotFoundException){}
@@ -585,10 +634,12 @@ static class Program {
             bool noDefault=string.IsNullOrWhiteSpace(path)&&
                 !File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"demo-data","SYNTHETIC"));
             if(args.Contains("--choose")){
-                var answer=MessageBox.Show("Gerçek il verisi açmak için Evet, sentetik demo için Hayır.\nBu beta araştırma ve ön değerlendirme içindir; saha doğrulaması tamamlanmadı.","AgroHarita "+ReleaseInfo.Version,MessageBoxButtons.YesNoCancel,MessageBoxIcon.Information);
-                if(answer==DialogResult.Cancel)return;
-                path=null;Environment.SetEnvironmentVariable("AGROHARITA_DATA",null);
-                if(answer==DialogResult.Yes)args=args.Concat(new[]{"--region"}).ToArray();
+                var open=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"open-data");
+                var answer=ChooseData(open);
+                if(answer!=DialogResult.OK&&answer!=DialogResult.Yes&&answer!=DialogResult.No)return;
+                path=answer==DialogResult.OK?open:null;
+                Environment.SetEnvironmentVariable("AGROHARITA_DATA",path);
+                if(answer!=DialogResult.No)args=args.Concat(new[]{"--region"}).ToArray();
                 noDefault=!File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"demo-data","SYNTHETIC"));
             }
             if(args.Contains("--ankara")||args.Contains("--region")||noDefault){

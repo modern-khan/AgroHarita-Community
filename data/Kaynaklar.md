@@ -1,6 +1,6 @@
 # Ankara kaynak veri kayıtları
 
-Bu notlar gerçek Ankara paketinin kaynaklarını açıklar. Depoda yalnızca ürün kataloğu ve kaynak belgeleri bulunur. Demo, [ayrı üretilen sentetik verileri](../tools/MakeDemo.cs) kullanır.
+Bu notlar tam Ankara il paketinin kaynaklarını açıklar. Community ile gelen [Dağyaka kesitinde](../open-data/README.md) pH ve organik karbon ISRIC SoilGrids 2.0 kaynaklıdır. Akış Copernicus DEM üzerinden yerel D8 yöntemiyle hesaplanır. Kesitin sınırı dikdörtgendir. EOX görüntüsü yoktur. [Diğer katmanlara erişim](../docs/VERI_ERISIMI.md) · [Lisanslar](../NOTICE.md) · [Sentetik demo](../tools/MakeDemo.cs)
 
 Aşağıda özgün dosyalar ve birimleri listelenir. Ankara uygulaması yerel ikili kopyaları ve görüntü karolarını kullanır. Nicel azot hesabında SoilGrids kullanılır.
 

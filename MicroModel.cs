@@ -256,7 +256,7 @@ public static class MicroModel {
             double x=(s.lon-reg.bbox.west+(i%r.w+.5-r.w*.5)/metresLon)*3600;
             double y=(reg.bbox.north-s.lat+(i/r.w+.5-r.h*.5)/111100)*3600;
             cells[i]=(int)Math.Floor(y+.5)*reg.width+(int)Math.Floor(x+.5);z[i]=Ground(m,x,y);
-            if(!m.Inside(cells[i]))throw new InvalidDataException("Parsel seçili il sınırını aşıyor.");
+            if(!m.Inside(cells[i]))throw new InvalidDataException("Parsel çalışma alanını aşıyor.");
         }
         r.light=Sun(m,s,r,k,cells[(r.h/2)*r.w+r.w/2],token);
         int point=m.grids["terrain"].Cell(s.lat,s.lon);

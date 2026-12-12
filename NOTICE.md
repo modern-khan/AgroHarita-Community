@@ -2,11 +2,11 @@
 
 12 Aralık 2026 · v0.9.0-beta.1 · Ankara, TR-06
 
-**Dağıtım kararı** — Bu sürüm, uygulamayı, ürün kataloğunu ve sentetik örneği içerir. Gerçek Ankara paketini, çekirdek veri ZIP’ini, EOX görsellerini, bina dosyalarını veya özel parselleri bu sürüme eklemeyin. Mevcut Ankara verisi için standart sağlayıcı koşulları incelendi. Ek sözleşme veya özel yeniden dağıtım izni bulunmuyor.
+**Dağıtım kapsamı** · Community sürümü yazılım, katalog ve sentetik örneğe ek olarak Dağyaka çevresinden dikdörtgen bir çalışma alanı içerir. Yaklaşık 63 × 60 km’lik bu kesit için üretici ve değişiklik kayıtları aşağıdadır. Tam Ankara paketi, ondan alınan çekirdek ZIP, idari sınır, EOX, HydroSHEDS, OpenLandMap ve özel parseller paylaşılmıyor. Ek bir dağıtım sözleşmesi varsayılmadı.
 
 Proje sahibinin lisanslama yetkisine sahip olduğu kod [AGPL-3.0-only](LICENSE) kapsamındadır. Telif bilgisi [NOTICE](NOTICE) dosyasındadır. Üçüncü taraf veriler kendi koşullarını korur. Kaynak arşivinde dosya biçimleri, bilimsel atıflar ve dönüşümler [veri kaydında](https://github.com/modern-khan/AgroHarita-Community/blob/main/data/Kaynaklar.md) bulunur. İkonun ve ekran görüntülerinin hak sahipliği kamuya açılmadan önce doğrulanmalıdır.
 
-## Birleşik veri paketini sınırlayan katmanlar
+## Yalnız yerel tam il paketinde kalan kaynaklar
 
 | Dosya ve köken | Karar ve dayanak |
 | --- | --- |
@@ -16,20 +16,20 @@ Proje sahibinin lisanslama yetkisine sahip olduğu kod [AGPL-3.0-only](LICENSE) 
 
 Uydu ve bina klasörlerini çıkarmak HydroSHEDS ve il sınırı sorunlarını çözmez. Bu il paketinin tümünü veya çekirdeğini tek lisansla paylaşmayın. Mevcut yerel araçtaki `--rights-reviewed` beyanı bu dosya seti için verilmedi. Bir dağıtım izni oluşturmaz.
 
-## Diğer kaynaklar ve ayrı kullanım koşulları
+## Dağyaka ve çevresi için dağıtılan veriler
 
-Aşağıdaki kayıtlar her kaynak için ayrı değerlendirilir. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) kapsamındakilerde üreticiyi, ürün ve lisans bağlantılarını, verilmiş bildirimleri ve değişiklikleri koruyun. Bu sürümde üçüncü taraf katmanları dağıtılmıyor.
+Ankara girdileri çalışma dikdörtgenine kesildi ve çevrimdışı kullanım için ikili biçime aktarıldı. Geometri dört köşeden oluşturuldu. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) kapsamındakilerde üretici, ürün, lisans, yapılan değişiklikler ve sağlanan bildirimleri koruyun. Aşağıdaki koşullar üçüncü taraf verilerine aittir.
 
 | Katman | Kaynak ve kullanım kaydı |
 | --- | --- |
-| `terrain.bin` · yükseklik, eğim ve bakı | [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM), [ürün DOI](https://doi.org/10.5270/ESA-c5d3d65). AWS GLO-30 karoları birleştirildi ve eğim/bakı hesaplandı. Değiştirilmiş katmanın üretici bildirimi aşağıda. |
-| `terrain.bin` · pH ve organik karbon | OpenGeoHub, OpenLandMap-soildb `v20250204`, 2020–2022 ortalaması, 0–30 cm, 30 m. S3 ürünleri `ph.h2o_iso.10390.2021.index` ve `oc_iso.10694.1995.wpml`. Ankara kesiti yeniden örneklendi. [Hengl ve ark.](https://essd.copernicus.org/articles/18/989/2026/) ve [Consoli ve ark.](https://doi.org/10.5281/zenodo.15470431) ürün serisini CC BY olarak tanımlıyor. Yerel listenin iki satırında DOI alanı boş. Bu S3 sürümünün lisans sürümünü kesinleştirmeden birleşik katmanı dağıtmayın. |
+| `terrain.bin`, `dir.bin`, `acc.bin`, `incoming.bin` · yükseklik, eğim, bakı ve yerel akış | [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM), [ürün DOI](https://doi.org/10.5270/ESA-c5d3d65). AWS GLO-30 karoları birleştirildi ve eğim/bakı hesaplandı. 3 × 3 hücre ortalamalarından D8 yönü, kesit içi birikim ve GCN250 ile 35 mm yağışın üst havza katkısı hesaplandı. Bu dosyalarda HydroSHEDS verisi yoktur. Değiştirilmiş katmanın üretici bildirimi aşağıda. |
+| `terrain.bin` · pH ve organik karbon | ISRIC [SoilGrids 2.0](https://isric.org/explore/soilgrids), [Poggio ve ark.](https://doi.org/10.5194/soil-7-217-2021), CC BY 4.0. 250 m WCS ortalama katmanları 0–5, 5–15, 15–30 cm kalınlıklarına göre birleştirildi ve en yakın komşuyla arazi ızgarasına aktarıldı. |
 | `chemistry.bin` · azot ve CEC | ISRIC [SoilGrids 2.0](https://isric.org/explore/soilgrids), CC BY 4.0. 0–5, 5–15 ve 15–30 cm WCS kesitleri kalınlığa göre ağırlıklandırıldı. CUP4SOIL beta bu dosyada kullanılmıyor. |
-| `chemistry.bin` ve `runoff.bin` | Jaafar ve Ahmad [GCN250 ARCII v1](https://doi.org/10.6084/m9.figshare.7756202.v1) ile Jaafar ve Sujud [2021 yüzey akışı v1](https://doi.org/10.6084/m9.figshare.19596157.v1). İndirilen iki Figshare sürümünün kayıtları CC BY 4.0 gösteriyor. Veriler kesildi, fiziksel birimlere dönüştürüldü ve ikili biçime aktarıldı. |
+| `chemistry.bin` ve `runoff.bin` | Jaafar ve Ahmad [GCN250 ARCII v1](https://doi.org/10.6084/m9.figshare.7756202.v1) ile Jaafar ve Sujud [2021 yüzey akışı v1](https://doi.org/10.6084/m9.figshare.19596157.v1). İki ürün CC BY 4.0 kapsamındadır. Veriler kesildi, fiziksel birimlere dönüştürüldü ve ikili biçime aktarıldı. |
 | `climate.bin` | Karger ve ark. [CHELSA v2.1](https://www.chelsa-climate.org/datasets/chelsa_climatologies), [EnviDat](https://doi.org/10.16904/envidat.228). 1981–2010 aylık normallerinden 6 değişken, 72 katman. Ankara kesiti ve ölçek dönüşümü yapıldı. Sağlayıcı [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) bildiriyor. |
-| `frost.bin`, `winter.bin`, `moisture.bin` | [Copernicus Climate Change Service, ERA5-Land](https://doi.org/10.24381/cds.e2161bac) ve [Open-Meteo açık veri arşivi](https://github.com/open-meteo/open-data), CC BY 4.0. Saatlik verilerden 1990–2020 yerel günlük minimumları, kış özeti ve 1991–2020 için üç derinlikte aylık nem ortalamaları üretildi. Dönüşümler uygulama ekibine aittir. Copernicus veya ECMWF bu sonuçları onaylamamıştır. |
+| `frost.bin`, `winter.bin`, `moisture.bin` | [Copernicus Climate Change Service, ERA5-Land](https://doi.org/10.24381/cds.e2161bac) ve [Open-Meteo açık veri arşivi](https://github.com/open-meteo/open-data), CC BY 4.0. Contains modified Copernicus Climate Change Service information (1990–2020). Saatlik verilerden 1990–2020 yerel günlük minimumları, kış özeti ve 1991–2020 için üç derinlikte aylık nem ortalamaları üretildi. Dönüşümler uygulama ekibine aittir. Copernicus veya ECMWF bu sonuçları onaylamamıştır. |
 | `worldcover2021.bin.gz` | Zanaga ve ark. [ESA WorldCover 2021 v200](https://doi.org/10.5281/zenodo.7254221), [CC BY 4.0 ve kaynak bildirimi](https://esa-worldcover.org/en/data-access). 10 m örtüden baskın sınıf çıkarıldı. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. |
-| `buildings/` | © Microsoft [Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints). Ayrı dağıtım yapılırsa [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/) koşullarını ve lisans metnini koruyun. Yerel şekiller bölgelere ayrıldı. Binalar bu yazılım paketine eklenmedi. |
+| `buildings/` | © Microsoft [Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints), [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/). Bina geometrileri ve mevcut yükseklikleri 0,1° gruplara dönüştürüldü. Çalışma alanıyla kesişen 74 dosya seçildi. Arşivle birlikte CDLA-Permissive-2.0.txt metnini koruyun. |
 
 Copernicus DEM GLO-30 · [Değiştirilmiş ürün için sağlayıcı bildirimi](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM)
 
@@ -37,4 +37,4 @@ Copernicus DEM GLO-30 · [Değiştirilmiş ürün için sağlayıcı bildirimi](
 
 ## Community distribution
 
-Community includes the software, catalogue and a synthetic demonstration. The real Ankara dataset, its core ZIP, imagery, buildings and user records are excluded. The AGPL covers project-owned code. Each external dataset retains its own terms. The current real-data package has no clearance for general redistribution. This is a project distribution decision based on the available source records, not a legal opinion.
+Community includes the software, catalogue, synthetic demo and a rectangular study area around Dağyaka. The local D8 flow grid uses Copernicus elevation. All soil properties use ISRIC SoilGrids. Microsoft building tiles are supplied with CDLA Permissive 2.0. The original province package, EOX imagery, HydroSHEDS, OpenLandMap layers, administrative boundary and user records are excluded. Third-party data retain the terms listed above. This document records project decisions based on standard provider terms.
