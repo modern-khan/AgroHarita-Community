@@ -1,0 +1,74 @@
+# AgroHarita Community · v0.9.0-beta.1
+
+[Türkçe](README.md) · **English** · [Windows demo](https://github.com/modern-khan/AgroHarita-Community/actions/workflows/windows.yml) · [User guide in Turkish](Kullanim.md) · [Data sources](data/Kaynaklar.md)
+
+Compare **37 crops** at a location in Ankara Province, Türkiye. Explore how temperature, water availability, soil pH and slope affect the rankings. Switch between rainfed, irrigated and greenhouse scenarios without moving the selected point. The desktop app runs offline on Windows.
+
+> **No Ankara data is required to try the app.** The demo uses synthetic terrain and weather. To assess a real location you need the [separate Ankara dataset](docs/VERI.md).
+
+![The synthetic demo showing crop colours, a selected location, a runoff path and the top six candidates](docs/preview.png)
+
+*Colours identify the leading crop. Stripes indicate ties. Dots flag a narrow lead or a ranking sensitive to small changes in soil pH.*
+
+## Get started
+
+Use **Windows 10 or 11 x64** with **.NET Framework 4.8**. The interface is in Turkish. The demo and a prepared dataset work without Python or an API key.
+
+| Goal | Steps |
+| --- | --- |
+| Try the compiled demo | In [Windows x64](https://github.com/modern-khan/AgroHarita-Community/actions/workflows/windows.yml), open a successful `main` run. Under **Artifacts**, download `AgroHarita-Windows-x64-…`, extract it and [verify the checksums](docs/INDIRME.md). Extract the inner `AgroHaritaAnkara-Windows-x64.zip` into a writable folder and run **Demo.bat**. |
+| Run from source | Clone the repository or extract **Code → Download ZIP**. Run **demo.bat** in the project folder. It builds the app with the Windows C# compiler and launches the demo. |
+| Load real Ankara data | Run **Ankara.bat**. When prompted, select the folder containing `grids.json` and `terrain.bin`. See the [dataset layout and preparation notes](docs/VERI.md) in Turkish. |
+
+Sign in to GitHub with access to the repository for Actions downloads. After publication, the same files are available separately on the [Releases page](https://github.com/modern-khan/AgroHarita-Community/releases). If the artifact has expired, use the source build.
+
+You can also pass a data folder directly. For adjacent project folders, run `.\ankara.bat "..\AgroHaritaAnkara\data"` in PowerShell. To reuse the same folder, set the `AGROHARITA_DATA` environment variable to its path.
+
+## Compare your first two scenarios
+
+1. In the demo, click **Dağyaka**. Choose **Ürün renkleri** (crop colours), enable **Sulu tarım** (irrigation) and click a location.
+2. Open **Nokta** (point) and check **Kısıt** (limiting factor). Turn irrigation off. Compare the rankings and the share of crop water demand met at the same point.
+3. Choose a month under **Dönem** (period). **Yıllık grafikler** opens the annual charts. **Don haritası** maps the frequency of outdoor temperatures reaching a frost threshold.
+4. Open **Sera senaryosu** to adjust the greenhouse temperature offset and light transmission. **3B parsel** shows how a single storm routes runoff across an outdoor plot and its roofs.
+
+In the real dataset, the Dağyaka marker falls on a cell classified as built-up in 2021. Choose **Yakındaki tarlayı göster** to select a nearby cropland cell. Built-up cells and permanent water receive no score.
+
+## Interpret the results
+
+| Indicator | Meaning |
+| --- | --- |
+| **Suitability · 0–100** | The score is 100 times the lowest of four component values between 0 and 1 for temperature, water, pH and slope. The point panel lists up to six active crops scoring at least 35. **Tüm puanları karşılaştır** includes active crops below that threshold. |
+| **ET %** | Share of seasonal crop water demand met. Full irrigation assumes sufficient water is available. |
+| **Yield · kg/da** | Kilograms per decare (1,000 m²). Supply a local yield attainable without water stress for the same crop, site, season and production system. The app withholds this estimate under critical constraints or a water deficit above 50%. |
+| **Frost frequency** | In the Ankara dataset, the fraction of years in 1991–2020 with at least one day at or below the selected outdoor threshold during the chosen period. Crop damage and indoor frost require separate assessment. |
+
+The water response uses `Ya/Ym = 1 − Ky × (1 − ETa/ETm)`, limited to the interval 0–1. The greenhouse scenario excludes direct rainfall and starts with a +2 °C offset and 80% light transmission. The app reports transmitted radiation separately. A greenhouse yield estimate requires its own local reference.
+
+**Model limits** · Use scores for initial screening. They do not predict harvests or probabilities of success. The model has yet to be validated against independent plot harvests. Terrain is about 30 m, climate about 1 km, and frost and historical soil moisture about 9 km. The 1 m² plot display interpolates terrain. The separate 35 mm storm experiment leaves the provincial ranking map unchanged.
+
+[Methods and assumptions](Kullanim.md) · [Layer provenance](data/Kaynaklar.md) · [Crop parameters](data/crops_tr.json)
+
+## Build and test
+
+Close the app before running these commands in PowerShell from the repository root. The example data path assumes the two project folders are adjacent.
+
+| Command | Result |
+| --- | --- |
+| `.\build.bat` | Builds the app and synthetic data in `bin\`. |
+| `.\test.bat` | Tests the catalogue, coordinates, maps, rankings, frost, water balance and plot calculations. |
+| `.\test.bat "..\AgroHaritaAnkara\data"` | Also checks 20,000 cropland cells and reference locations in the real dataset. |
+| `.\tools\package.ps1` | Builds and tests the app, creates a portable ZIP in `dist\`, checks its file list and tests the extracted copy. |
+
+The [Windows workflow](.github/workflows/windows.yml) runs on pushes and pull requests. Successful pushes to `main` and manual runs on `main` also upload the portable demo. Real data tests run locally. See [Contributing](CONTRIBUTING.md) in Turkish.
+
+**Historical ties (before secondary ranking)** · In a [local test](tools/ProductResultsCheck.cs) of 20,000 cells, wheat and triticale shared first place in 16,807 cells under rainfed outdoor conditions. This count applies only to the test sample and its default settings. Check the limiting factors for both crops when scores are tied.
+
+## Local files and licensing
+
+- Back up `crops.local.json` next to the executable before replacing the app folder. Automated tests use the bundled catalogue.
+- Saved `.agroparsel` files may contain coordinates, building layouts and measurements. Keep them and the roughly 1.37 GB Ankara dataset out of Git. Remove private locations from screenshots before reporting issues.
+- Community Edition project-owned software is offered under the [GNU AGPL v3](LICENSE) (AGPL-3.0-only). Preserve the [NOTICE](NOTICE) and applicable third-party terms. See the [source records](data/Kaynaklar.md) for individual data terms. [CDLA Permissive 2.0](data/CDLA-Permissive-2.0.txt) covers the Microsoft building data.
+
+## Release candidate
+
+The Community edition includes coupled plot light/water scenarios, validation CSV, Monte Carlo, secondary crop ranking, weather CSV, GDD/root growth, hydraulic soil, Sentinel-2 indices and province-specific data package support. These are experimental; real provinces and Sentinel scenes have not been independently validated. [Release notes](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Rights and data terms](NOTICE.md) · [Release checklist](docs/YAYIN_KONTROL.md). Community is AGPL-3.0-only; download matching corresponding source (AgroHarita-Source.zip) without charge from the release. See [licensing strategy](docs/LICENSING.md). Download only authorised builds; real datasets are not included.

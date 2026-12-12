@@ -1,0 +1,48 @@
+AgroHarita v0.9.0-beta.1   /   Windows x64
+==================================
+
+TÜRKÇE
+
+ZIP'in tamamını yazma izniniz olan bir klasöre çıkarın.
+Windows 10 veya 11 x64 ve .NET Framework 4.8 gereklidir.
+
+Baslat.bat    Demo veya gerçek il paketi seçtirir.
+Demo.bat      Sentetik haritayı açar. İnternet veya derleme gerekmez.
+Ankara.bat    Ayrı Ankara veri paketini açar. İstenirse grids.json ve
+              terrain.bin dosyalarını içeren klasörü seçin.
+
+Demoda "Sulu tarım" ve "Ürün renkleri" seçeneklerini açıp haritada bir
+noktaya tıklayın. "Nokta" sekmesindeki önerileri inceleyin. "Dönem"
+menüsüyle ayı değiştirin. "Yıllık grafikler" düğmesi aylık sonuçları açar.
+
+Örnek veriler gerçek araziyi temsil etmez. Uygunluk puanı hasat tahmini
+değildir. Gerçek Ankara verisi bu pakete dahil değildir. Kaydettiğiniz
+.agroparsel dosyaları koordinat içerebilir.
+
+ENGLISH
+
+Extract the entire ZIP to a writable folder. Windows 10 or 11 x64 and
+.NET Framework 4.8 are required. The interface is in Turkish.
+
+Baslat.bat    Select synthetic demo or a real province package.
+Demo.bat      Opens a synthetic example offline, with no build step.
+Ankara.bat    Opens the separate Ankara dataset. If prompted, select the
+              folder containing grids.json and terrain.bin.
+
+Enable "Sulu tarım" (irrigation) and "Ürün renkleri" (crop colours).
+Click a map location and review "Nokta" (point). Select a month under
+"Dönem" (period), or open "Yıllık grafikler" for the annual charts.
+
+The demo uses synthetic data. A suitability score does not predict yield.
+The real Ankara dataset is excluded. Saved .agroparsel files may contain
+location data.
+
+https://github.com/modern-khan/AgroHarita-Community
+
+Beta: yalnız araştırma, eğitim ve ön değerlendirme. Saha doğrulaması yok.
+Research and screening only; no independent field validation.
+SHA256SUMS.txt dosyası ile indirilen ZIP'in SHA256 değerini karşılaştırın.
+See NOTICE.md, PRIVACY.md, SECURITY.md and CHANGELOG.md.
+
+Community software licence: AGPL-3.0-only. See LICENSE and NOTICE. Find AgroHarita-Source.zip in the same Actions archive or release. See SOURCE.txt.
+Community lisansı AGPL-3.0-only. Kaynak ZIP’i aynı Actions arşivinde veya sürüm sayfasındadır. Veri ve görsel koşulları için NOTICE.md dosyasına bakın.

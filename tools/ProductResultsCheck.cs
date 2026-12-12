@@ -1,0 +1,371 @@
+// test.bat runs the deterministic demo first and optionally the full Ankara pack.
+using System;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Globalization;
+using System.Collections.Generic;
+using System.Security.Cryptography;
+using AgroHarita;
+
+class ProductResultsCheck {
+    public static int Main(string[] args){
+        Thread.CurrentThread.CurrentCulture=CultureInfo.InvariantCulture;
+        Console.OutputEncoding=new System.Text.UTF8Encoding(false);
+        try{
+            if(args.Length==1&&args[0]=="--demo")Demo();
+            else if(args.Length==0&&!TerrainModel.IsDemo)Run();
+            else throw new ArgumentException("Tam test için Ankara paketi gerekir.");
+            Console.WriteLine("PASS");
+            return 0;
+        }catch(Exception e){Console.Error.WriteLine(e);return 1;}
+    }
+    static void Check(bool ok,string name){if(!ok)throw new Exception(name);}
+    static void Close(double a,double b,string name,double tol=.00001){Check(Math.Abs(a-b)<tol,name+" "+a+" / "+b);}
+    static Viewport Pin(TerrainModel m,int i){
+        return new Viewport{x=(double)(i%m.region.width)/m.region.width,y=(double)(i/m.region.width)/m.region.height,
+            width=1.0/m.region.width,height=1.0/m.region.height,cols=1,rows=1,screenWidth=18,screenHeight=15};
+    }
+    static void MapCheck(TerrainModel m,int month,bool irrigated,GreenhouseScenario cover,int prefer){
+        var v=new Viewport{width=1,height=1,cols=65,rows=49};
+        using(var layer=m.Render(v,-1,irrigated,null,true,true,month,null,CancellationToken.None,cover,true,prefer)){
+            int domain=0,suitable=0,shared=0,dots=0;
+            var weights=new double[m.crops.Length];var totals=new double[m.crops.Length];
+            var paints=new int[m.crops.Length];
+            for(int y=0;y<v.rows;y++)for(int x=0;x<v.cols;x++){
+                int i=(int)((y+.5)/v.rows*m.region.height)*m.region.width+(int)((x+.5)/v.cols*m.region.width);
+                if(!m.Inside(i))continue;domain++;
+                var ranked=m.RankedAt(i,month,irrigated,null,cover,m.crops.Length);
+                int p=y*v.cols+x;
+                if(ranked.Length==0){
+                    Check(layer.winnerCounts[p]==0&&layer.displayedCrop[p]==0,"no candidate");continue;
+                }
+                suitable++;
+                var winners=ranked.TakeWhile(r=>r.rank==1).ToArray();
+                int k=winners.Length==1?winners[0].crop:winners.Any(r=>r.crop==prefer)?prefer:-1;
+                foreach(var r in winners){weights[r.crop]+=1.0/winners.Length;totals[r.crop]+=r.period.et*100.0;}
+                bool fragile=winners.Length==1&&m.Sensitive(i,month,irrigated,null,cover);
+                if(fragile)dots++;
+                if(k<0)shared++;else paints[k]++;
+                Check(layer.displayedCrop[p]==k+1&&layer.winnerCounts[p]==winners.Length&&layer.fragile[p]==(fragile?1:0),"map/pin agreement");
+                int colour=k<0?CropPalette.Shared:m.CropColour(k).ToArgb()&0xffffff;
+                if(winners.Length==2&&k<0)colour=m.CropColour(winners[(x+y)%12<6?0:1].crop).ToArgb()&0xffffff;
+                else if((winners.Length>1&&(x+y)%6==0)||(fragile&&x%4==0&&y%4==0))colour=CropPalette.Stripe(colour);
+                Check(layer.image.GetPixel(x,y).ToArgb()==CropPalette.Opaque(colour).ToArgb(),"colour");
+            }
+            Check(domain==layer.domain&&domain==suitable+layer.classes[3]+layer.missing+layer.inactive+layer.built+layer.lakes,"domain");
+            Check(shared==layer.groupCells&&dots==layer.fragileCells&&paints.Sum()+shared==suitable,"paint conservation");
+            for(int k=0;k<weights.Length;k++){
+                Close(layer.byCrop[k].shareWeight,weights[k],"weight");
+                Close(layer.byCrop[k].seasonEtSum,totals[k],"total ET");
+                Check(paints[k]==layer.byCrop[k].painted,"colour count");
+            }
+        }
+    }
+    static void Reject(Action action,string expected){
+        try{action();}
+        catch(InvalidDataException error){
+            Check(error.Message.Contains(expected),"unexpected error: "+error.Message);
+            return;
+        }
+        throw new Exception("Invalid input was accepted: "+expected);
+    }
+    static void PackageChecks(){
+        string scratch=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"test-"+Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(scratch);
+        try{
+            string grid=Path.Combine(scratch,"grids.json");
+            File.WriteAllText(grid,"{}");
+            Reject(()=>DataPackage.Validate(scratch,false),"terrain");
+            string json=File.ReadAllText(Path.Combine(TerrainModel.Data,"grids.json"));
+            File.WriteAllText(grid,json);
+            Reject(()=>DataPackage.Validate(scratch,false),"Sentetik");
+            File.WriteAllText(Path.Combine(scratch,"SYNTHETIC"),"test");
+            Reject(()=>DataPackage.Validate(scratch,true),"boundary.json");
+            string bounds=Path.Combine(scratch,"boundary.json");
+            File.WriteAllText(bounds,"[[[1]]]");
+            Reject(()=>DataPackage.Boundary(scratch),"boundary.json");
+            File.WriteAllText(Path.Combine(scratch,"worldcover2021.bin.gz"),"test");
+            File.WriteAllBytes(Path.Combine(scratch,"terrain.bin"),new byte[]{1});
+            Reject(()=>DataPackage.Validate(scratch,true),"terrain.bin");
+            File.WriteAllText(grid,"{");
+            Reject(()=>DataPackage.Validate(scratch,true),"grids.json");
+            File.WriteAllText(grid,@"{""crops"":[]}");
+            Reject(()=>DataPackage.Catalogue(grid),"Katalog");
+            File.WriteAllText(grid,@"{""../other"":[0,0,0,0,1,3]}");
+            Reject(()=>new BuildingSet(grid),"Bina");
+            Check(Satellite.ReadTile(grid)==null,"corrupt imagery");
+        }finally{
+            foreach(string file in Directory.GetFiles(scratch))File.Delete(file);
+            Directory.Delete(scratch);
+        }
+    }
+    static void SelectionChecks(TerrainModel m,int site){
+        double lat,lon;
+        Check(Centre.TryCoordinate("40,0776",90,out lat)&&Centre.TryCoordinate("32.655701",180,out lon)
+            &&!Centre.TryCoordinate("91",90,out lat)&&!Centre.TryCoordinate("NaN",90,out lat),"coordinates");
+        var all=m.RankedAt(site,-1,true,null,null,m.crops.Length,true);
+        var eligible=m.RankedAt(site,-1,true,null,null,m.crops.Length);
+        Check(all.Length==m.crops.Length&&all.Length>eligible.Length,"full comparison");
+        Check(all.Where(r=>r.period.score>=TerrainModel.RecommendationThreshold).Select(r=>r.crop)
+            .SequenceEqual(eligible.Select(r=>r.crop)),"recommendation threshold");
+        var dryCover=new GreenhouseScenario(2,80);
+        Check(m.RankedAt(site,-1,false,null,dryCover).Length==0,"no automatic recommendation");
+        Check(m.RankedAt(site,-1,false,null,dryCover,m.crops.Length,true).Length==m.crops.Length,"below threshold visible");
+        for(int month=0;month<12;month++){
+            var scores=m.RankedAt(site,month,true,null,null,m.crops.Length,true);
+            Check(scores.Length==Enumerable.Range(0,m.crops.Length).Count(k=>m.MonthScore(site,k,month,true,null).HasValue),
+                "monthly active entries");
+        }
+        int first=eligible[0].crop;
+        m.SetMaximum(site,first,null,null,4300);
+        for(int month=0;month<12;month++){
+            var rows=m.RankedAt(site,month,true,null,null,m.crops.Length,true);
+            foreach(var row in rows.Where(v=>v.crop==first))Close(row.seasonKgDa,4300,"monthly view keeps seasonal kg/da");
+        }
+        m.SetMaximum(site,first,null,null,0);
+        var scene=new ParcelScene{lat=m.Lat(site),lon=m.Lon(site),crop=m.crops[first].id,width=32,depth=32,synthetic=false};
+        Reject(()=>scene.Validate(m),"gerçek");
+        scene.synthetic=true;
+        var buildings=new BuildingSet(Path.Combine(TerrainModel.Data,"buildings","index.json"));
+        Check(!buildings.HasRecords,"no real buildings in demo");
+        scene.objects.Add(new ParcelObject{shape="box",width=5,depth=5,height=3});
+        var parcel=MicroModel.Run(m,buildings,scene,CancellationToken.None);
+        Close(parcel.infiltrated+parcel.retained+parcel.exported+parcel.unresolved,scene.width*scene.depth*scene.rain,"demo storm",.01);
+        Check(parcel.planted>0&&parcel.planted<scene.width*scene.depth,"roof exclusion");
+        Console.WriteLine("Package, coordinates, comparison, 12 months, 3D parcel: OK");
+    }
+    static void ScientificChecks(TerrainModel m,int site){
+        var a=new Result{score=40,thermal=.4,water=.9,soil=.9,topo=1};
+        var b=new Result{score=40,thermal=.4,water=.5,soil=.5,topo=1};
+        Check(ScientificScenarios.Compare(a,b)>0&&ScientificScenarios.Compare(a,a)==0,"secondary ranking");
+        int k=0;
+        var open=m.WaterBudget(site,k,true);
+        var shade=m.WaterBudget(site,k,true,null,0,0,.5);
+        Close(shade.demand/open.demand,ScientificScenarios.ShadedDemand(.5),"shade demand");
+        Close(shade.Residual,0,"shade balance");
+        Close(ScientificScenarios.LightWaterYield(1000,1,1,.5),500,"shade yield");
+        var u=m.Uncertainty(site,k,false,null,null,32,123,.2,20,.1,1,.1,.1);
+        var v=m.Uncertainty(site,k,false,null,null,32,123,.2,20,.1,1,.1,.1);
+        Close(u.median,v.median,"seed repeatability");Check(u.low<=u.median&&u.median<=u.high,"quantiles");
+        var metrics=ScientificScenarios.Metrics(new[]{100.0,200.0},new[]{110.0,180.0});
+        Close(metrics.mae,15,"MAE");Close(metrics.rmse,Math.Sqrt(250),"RMSE");Close(metrics.bias,-5,"bias");
+        string path=Path.GetTempFileName();
+        try{
+            using(var writer=new StreamWriter(path)){
+                writer.WriteLine("date,temp_c,rain_mm,et0_mm");
+                for(var d=new DateTime(2024,1,1);d<new DateTime(2026,1,1);d=d.AddDays(1))
+                    writer.WriteLine(d.ToString("yyyy-MM-dd")+",15,1,3");
+            }
+            var weather=SeasonWeather.Load(path);
+            Budget budget;var r=m.WeatherSeason(site,k,true,null,null,weather,2024,out budget);
+            Close(budget.ET,1,"daily full irrigation");Close(budget.Residual,0,"daily conservation");
+            Check(r.score>=0&&r.score<=100,"daily score");
+            Close(budget.precip,m.Length(k),"daily forcing rain");
+            File.WriteAllText(path,"timestamp,temp_c,rain_mm,et0_mm\n2024-01-01T00:00,15,1,0.1\n");
+            Reject(()=>SeasonWeather.Load(path),"24");
+            using(var writer=new StreamWriter(path)){
+                writer.WriteLine("timestamp,temp_c,rain_mm,et0_mm");
+                for(int hour=0;hour<24;hour++)writer.WriteLine("2024-01-01T"+hour.ToString("00")+":00,15,0.1,0.2");
+            }
+            var h=SeasonWeather.Load(path).At(new DateTime(2024,1,1));
+            Close(h.rain,2.4,"hourly sum rain");Close(h.et0,4.8,"hourly sum ET0");
+        }finally{File.Delete(path);}
+        Console.WriteLine("Scientific scenario, uncertainty, ranking, weather, validation metrics: OK");
+    }
+    static void GrowthChecks(TerrainModel m,int site){
+        var soil=new HydraulicSoil(.28,.12,.43,12);
+        Close(soil.Available(1),160,"hydraulic AWC");
+        Close(soil.Infiltration(30,2),24,"conductivity limit");
+        var opt=new GrowthOptions(5,1200,.2,4,soil);
+        var a=m.GrowthSeason(site,0,false,null,null,opt);
+        Check(a.days>0&&a.finalDepth>=a.initialDepth&&a.progress>=0&&a.progress<=1,"root and phenology");
+        Close(a.Residual,0,"dynamic root water conservation",1e-7);
+        var b=m.GrowthSeason(site,0,true,null,null,opt);
+        Close(b.Residual,0,"dynamic irrigated balance",1e-7);
+        Close(b.ET,1,"dynamic full irrigation");
+        Check(b.actual<=b.demand+1e-8,"ET bounded");
+        var cold=new GrowthOptions(60,1200,.2,4,soil);
+        var c=m.GrowthSeason(site,0,false,null,null,cold);
+        Close(c.progress,0,"no growing degrees");
+        Close(c.finalDepth,c.initialDepth,"no root growth without heat");
+        Console.WriteLine("Dynamic phenology and hydraulic soil: OK");
+    }
+    static void Demo(){
+        Check(TerrainModel.IsDemo&&File.Exists(Path.Combine(TerrainModel.Data,"SYNTHETIC")),"demo isolation");
+        PackageChecks();
+        var m=new TerrainModel();
+        using(m.terrain){
+            int site=m.grids["terrain"].Cell(40.0776,32.655701);
+            SelectionChecks(m,site);
+            ScientificChecks(m,site);
+            GrowthChecks(m,site);
+            SpectralSeries.SelfTest();
+            RegionPackages.SelfTest();
+            Check(m.Available(site,null)&&!m.Available(-1,null),"extent");
+            Check(!m.Available(60*m.region.width+135,null),"buildings");
+            Check(!m.Available(173,null),"water");
+            Check(m.FrostWindow(site,1,365,0)==30&&m.FrostWindow(site,1,365,-50)==0,"frost");
+            Check(m.Trace(site).Length>1&&m.Incoming(site)>0,"routing");
+            Check(m.RankedAt(site,-1,true,null).Length==6,"shortlist");
+            Check(CropPalette.Create(m.crops).Distinct().Count()==m.crops.Length,"palette");
+            var gh=new GreenhouseScenario(2,80);
+            for(int k=0;k<m.crops.Length;k++)
+                foreach(var cover in new GreenhouseScenario[]{null,gh})
+                    foreach(bool wet in new[]{false,true}){
+                        var budget=m.WaterBudget(site,k,wet,cover);
+                        Close(budget.Residual,0,"water conservation");
+                        if(wet)Close(budget.ET,1,"irrigation");
+                        if(cover!=null)Close(budget.precip,0,"greenhouse rain exclusion");
+                        var r=m.Evaluate(site,k,wet,null,cover);
+                        Check(r.score>=0&&r.score<=100,"score");
+                        Check(double.IsNaN(m.KgDa(site,k,null,cover,r)),"no assumed yield");
+                    }
+            MapCheck(m,-1,false,null,-1);
+            MapCheck(m,6,true,gh,0);
+            Console.WriteLine("Demo: {0} crops, 4 scenarios, 2 map comparisons.",m.crops.Length);
+        }
+    }
+    static void RegionCheck(TerrainModel m){
+        // Ankara-specific control coordinates and sample checksum are not transferable.
+        using(m.terrain){
+            var random=new Random(20261206);var seen=new HashSet<int>();
+            for(int tries=0;tries<200000&&seen.Count<100;tries++){
+                int i=random.Next(m.grids["terrain"].Size);
+                if(!m.Inside(i)||m.LandAt(i)!=LandType.Cropland||!m.Available(i,null)||!seen.Add(i))continue;
+                Check(m.Contains(m.Lat(i),m.Lon(i)),"provincial terrain mask");
+                var b=m.WaterBudget(i,0,false);
+                Close(b.Residual,0,"provincial water balance",1e-7);
+                var r=m.Evaluate(i,0,false,null);
+                Check(r.score>=0&&r.score<=100,"provincial score");
+            }
+            Check(seen.Count==100,"province needs 100 valid cropland cells");
+            Console.WriteLine("Province "+m.package.id+" "+m.package.name+": 100 cropland cells, boundary and water balance.");
+        }
+    }
+    static void Run(){
+        const int n=20000,seed=20261206;
+        var m=new TerrainModel();var random=new Random(seed);
+        if(!m.package.IsAnkara){RegionCheck(m);return;}
+        var seen=new HashSet<int>();var sample=new List<int>();
+        var gh=new GreenhouseScenario(2,80);
+        var colours=CropPalette.Create(m.crops);
+        Check(colours.Distinct().Count()==m.crops.Length&&colours.SequenceEqual(CropPalette.Create(m.crops.Reverse().ToArray()).Reverse()),"palette");
+        int centre=m.grids["terrain"].Cell(40.0776,32.655701);
+        Check(!m.Available(centre,7)&&m.LandAt(centre)==LandType.Built,"Dağyaka");
+        Check(!m.Available(m.grids["terrain"].Cell(38.83972,33.41028),7)&&!m.Available(-1,null),"water and outside");
+        Check(TerrainModel.EventRunoff(0,100)==0&&TerrainModel.EventRunoff(35,100)==35,"CN limits");
+        Check(TerrainModel.EventRunoff(70,80)>2*TerrainModel.EventRunoff(35,80),"nonlinearity");
+        Check(TerrainModel.Response(.18,1.25)==0,"zero response");
+        int attempts=0;
+        while(sample.Count<n){
+            Check(++attempts<=n*500,"Ankara paketi yeterli sayıda geçerli tarla hücresi içermiyor.");
+            int i=random.Next(m.region.width*m.region.height);
+            if(!m.Inside(i)||m.LandAt(i)!=LandType.Cropland||!seen.Add(i))continue;
+            // Original eligibility required all five soil values and a valid TWI.
+            if(!m.Available(i,null)||m.SoilAt(i,null).Missing!=SoilEstimate.None||double.IsNaN(m.Twi(i)))continue;
+            sample.Add(i);
+        }
+        byte[] ids=new byte[sample.Count*4];Buffer.BlockCopy(sample.ToArray(),0,ids,0,ids.Length);
+        Check(BitConverter.ToString(SHA256.Create().ComputeHash(ids)).Replace("-","")==
+            "59F7F74F8AC586071561318006F2A834F8480F5B3610CF0ED44C1F763EA6B722","sample differs from previous audit");
+        Console.WriteLine("Hücre listesi SHA256 "+BitConverter.ToString(SHA256.Create().ComputeHash(ids)).Replace("-",""));
+        Console.WriteLine("Tohum {0}, tarla {1}, önceki kuralla puanlanan {2}. Toprak deposu 120 mm/m, ilk doluluk %50, 4 olay/ay.",seed,seen.Count,n);
+        int tomato=Array.FindIndex(m.crops,c=>c.id=="tomato");
+        int site=sample[0];
+        Close(TerrainModel.Response(.8,.96),.808,"Ankara maize coefficient");
+        Close(TerrainModel.Response(.8,1.25),.75,"FAO maize coefficient");
+        Budget trial;
+        var test=m.Trial(site,0,false,null,null,m.waterSettings,m.crops[0].ky_seasonal,out trial);
+        Close(test.score,m.Evaluate(site,0,false,null).score,"trial base");
+        m.Trial(site,0,false,null,null,new WaterSettings(170,75,8),.96,out trial);
+        Close(trial.Residual,0,"trial conservation");
+        Close(test.score,m.Evaluate(site,0,false,null).score,"trial does not mutate settings");
+        foreach(int k in new[]{0,tomato}){
+            int from=m.crops[k].sowing_doy,last=(from+m.Length(k)-2)%365+1;
+            Check(m.FrostWindow(site,from,last,-2)==m.FrostHits(site,m.crops[k],-1,-2),"stage window");
+        }
+        Check(m.FrostWindow(site,1,365,0)==m.FrostHits(site,null,-1,0),"calendar year");
+        Check(m.FrostWindow(site,32,59,-2)==m.FrostHits(site,null,1,-2),"leap day");
+        var buildings=new BuildingSet(Path.Combine(TerrainModel.Data,"buildings","index.json"));
+        var scene=new ParcelScene{lat=40.0766667,lon=32.6552778,crop=m.crops[0].id,width=220,depth=220};
+        scene.objects.Add(new ParcelObject{shape="box",width=10,depth=10,height=4});
+        var parcel=MicroModel.Run(m,buildings,scene,CancellationToken.None);
+        Close(parcel.infiltrated+parcel.retained+parcel.exported+parcel.unresolved,scene.width*scene.depth*scene.rain,"3B water conservation",.01);
+        Check(parcel.planted>0&&parcel.unresolved>0,"mixed coverage");
+        Console.WriteLine("3B, {0} m² karma parsel, 35 mm yağış. Su bakiyesi {1:F6} litre.",scene.width*scene.depth,
+            parcel.infiltrated+parcel.retained+parcel.exported+parcel.unresolved-scene.width*scene.depth*scene.rain);
+        MapCheck(m,-1,false,null,-1);MapCheck(m,0,false,null,-1);MapCheck(m,6,true,gh,tomato);MapCheck(m,-1,true,gh,-1);
+        int cells=0;double worst=0;bool testedMaximum=false,testedTied=false;
+        foreach(var cover in new GreenhouseScenario[]{null,gh})foreach(bool wet in new[]{false,true}){
+            int eligible=0,ties=0,more6=0,gap1=0,wheat=0,sensitive=0,zeroHigh=0;
+            int lost=0,strongLoss=0,pair=0;
+            for(int t=0;t<n;t++){
+                int i=sample[t];
+                var ranked=m.RankedAt(i,-1,wet,null,cover,m.crops.Length);
+                Check(ranked.All(r=>r.period.et>0&&r.period.response>0&&r.period.score>=35),"zero crop admitted");
+                if(ranked.Length>0){
+                    eligible++;
+                    int winners=ranked.Count(r=>r.rank==1);
+                    if(winners==2&&m.crops[ranked[0].crop].id=="triticale_winter"&&m.crops[ranked[1].crop].id=="wheat_winter")pair++;
+                    if(winners>1)ties++;else if(m.Sensitive(i,-1,wet,null,cover))sensitive++;
+                    if(winners>6)more6++;
+                    if(ranked.Length>1&&ranked[0].period.score-ranked[1].period.score<1)gap1++;
+                    if(winners==1&&ranked[0].crop==0)wheat++;
+                    if(!testedTied&&winners>1){
+                        int max=ranked.Take(winners).Select(r=>m.FrostHits(i,m.crops[r.crop],-1,0)).Where(h=>h!=255).Max();
+                        using(var frost=m.Render(Pin(m,i),-1,wet,null,false,false,-1,0,CancellationToken.None,cover))
+                            Close(frost.frostPercent,100.0*max/FrostHistory.Years,"tied frost");
+                        using(var colour=m.Render(Pin(m,i),-1,wet,null,false,false,-1,null,CancellationToken.None,cover,true))
+                            Check(colour.groupCells==1&&colour.image.Width==18&&colour.displayedCrop[0]==0,"expanded neutral tie");
+                        testedTied=true;
+                    }
+                    if(cover==null&&!wet){
+                        int[] leaders=ranked.Take(winners).Select(r=>r.crop).ToArray();double ph=m.SoilAt(i,null).ph;
+                        foreach(double shift in new double[]{.1,.3}){
+                            bool changed=false;
+                            foreach(int sign in new[]{1,-1}){
+                                var other=m.RankedAt(i,-1,wet,ph+sign*shift,cover,m.crops.Length);
+                                if(!other.Any(r=>r.rank==1&&leaders.Contains(r.crop)))changed=true;
+                            }
+                            if(changed){if(shift==.1)lost++;else strongLoss++;}
+                        }
+                    }
+                }
+                for(int k=0;k<m.crops.Length;k++){
+                    var r=m.Evaluate(i,k,wet,null,cover);
+                    Check(!float.IsNaN(r.score),"nan");
+                    if(r.score>=75&&r.response==0)zeroHigh++;
+                    if(t%100!=0)continue;
+                    var b=m.WaterBudget(i,k,wet,cover);cells++;worst=Math.Max(worst,Math.Abs(b.Residual));
+                    Check(b.final>=0&&b.final<=b.capacity&&b.irrigation>=0&&b.drain>=0&&b.runoff>=0,"store constraints");
+                    Close(b.ET,r.et,"budget ET");
+                    if(cover!=null)Check(b.precip==0&&b.runoff==0,"roof");
+                    if(wet)Close(b.ET,1,"full irrigation");
+                    if(!wet&&cover==null){
+                        var flux=StormScenario.ForCell(35,m.SoilAt(i,null).cn,123,6500,.2,55);
+                        Close((flux.local+flux.runon)*6.5+flux.outflow,123+35*6.5,"event budget");
+                        var c=m.WaterBudget(i,k,wet,cover,20,flux.local+flux.runon);
+                        Close(c.Residual,0,"runon budget");
+                        Check(c.ET+1e-10>=b.ET&&c.eventAfter<=c.capacity,"extra water");
+                    }
+                    if(!testedMaximum&&k==tomato&&wet&&cover==null&&r.score>0){
+                        Check(double.IsNaN(m.KgDa(i,k,null,cover,r)),"no forced reference");
+                        m.SetMaximum(i,k,null,null,4000);Close(m.KgDa(i,k,null,null,r),4000,"local full");
+                        Check(m.Maximum(i+1,k,null,null)==0&&m.Maximum(i,k,null,gh)==0&&m.Maximum(i,k,7,null)==0,"reference scope");
+                        Check(double.IsNaN(m.KgDa(i,k,null,null,new Result{score=50,et=.49f,response=.5f})),"extrapolation guard");
+                        m.SetMaximum(i,k,null,null,0);testedMaximum=true;
+                    }
+                }
+            }
+            Check(zeroHigh==0,"contradictory S1");
+            Console.WriteLine("\n{0} / {1}: aday bulunan {2}, eşit birinci {3}, >6 birinci {4}, ilk iki fark <1 {5}, yalnız buğday {6}, tek ve hassas {7}, S1 ve sıfır su yanıtı {8}.",
+                cover==null?"Açık tarla":"Sera (+2 C, ışık %80)",wet?"Tam sulama":"Sulamasız",eligible,ties,more6,gap1,wheat,sensitive,zeroHigh);
+            if(!wet&&cover==null)Console.WriteLine("En az bir yönde eski birinci kalmayan pH ±0.1: {0}, ±0.3: {1} (başlangıçta adayı olan hücreler).",lost,strongLoss);
+            if(pair>0)Console.WriteLine("Buğday ve tritikale ortak birinci: {0}.",pair);
+        }
+        Check(testedMaximum&&worst<1e-7,"checks"); // exact two-key ties may be absent
+        Console.WriteLine("\n{0} sezon su bütçesinde en büyük mutlak bakiye {1:E2} mm.",cells,worst);
+        Console.WriteLine("Harita, sıralama, su bütçesi, yerel referans, don takvimi ve eşitlik testleri geçti. Saha doğrulaması yapılmadı.");
+    }
+}

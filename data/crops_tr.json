@@ -1,0 +1,1503 @@
+{
+  "schema_version": "2.0",
+  "region_focus": "Turkey (extensible to global EcoCrop/FAO-56 catalog)",
+  "sources": [
+    "Allen et al. (1998), FAO-56 tables 12, 19 and 22. Crop group proxies are scenario assumptions.",
+    "FAO-33 and FAO-66 for the yield response method. Coefficients and ecological limits require local validation.",
+    "Ankara 2025 year-end report, 2024 observed area and production for references marked ankara_2024. References are not water-unlimited yields."
+  ],
+  "crops": [
+    {
+      "id": "wheat_winter",
+      "name_tr": "Kışlık Buğday",
+      "name_en": "Winter Wheat",
+      "scientific_name": "Triticum aestivum L.",
+      "season_type": "winter_cereal",
+      "sowing_doy": 295,
+      "stage_days": {
+        "ini": 30,
+        "dev": 115,
+        "mid": 55,
+        "late": 35
+      },
+      "kc": {
+        "ini": 0.4,
+        "mid": 1.15,
+        "end": 0.3
+      },
+      "ky_seasonal": 1.05,
+      "root_depth_m": 1.5,
+      "depletion_fraction_p": 0.55,
+      "base_temp_c": 0,
+      "upper_temp_c": 26,
+      "ecocrop": {
+        "temp_min_abs": 0,
+        "temp_min_opt": 10,
+        "temp_max_opt": 23,
+        "temp_max_abs": 32,
+        "kill_temp_c": -18,
+        "rain_min_abs": 250,
+        "rain_min_opt": 450,
+        "rain_max_opt": 900,
+        "rain_max_abs": 1600,
+        "ph_min_abs": 5.5,
+        "ph_min_opt": 6,
+        "ph_max_opt": 7.8,
+        "ph_max_abs": 8.5,
+        "max_slope_deg": 12,
+        "waterlogging_tolerance": 0.45
+      },
+      "nitrogen_demand_kg_ha": 140,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 7.5,
+      "reference_kind": "catalogue",
+      "ky_source": "FAO66_T1"
+    },
+    {
+      "id": "barley",
+      "name_tr": "Arpa",
+      "name_en": "Barley",
+      "scientific_name": "Hordeum vulgare L.",
+      "season_type": "winter_cereal",
+      "sowing_doy": 290,
+      "stage_days": {
+        "ini": 25,
+        "dev": 105,
+        "mid": 50,
+        "late": 30
+      },
+      "kc": {
+        "ini": 0.35,
+        "mid": 1.15,
+        "end": 0.25
+      },
+      "ky_seasonal": 0.9,
+      "root_depth_m": 1.3,
+      "depletion_fraction_p": 0.55,
+      "base_temp_c": 0,
+      "upper_temp_c": 28,
+      "ecocrop": {
+        "temp_min_abs": 0,
+        "temp_min_opt": 10,
+        "temp_max_opt": 22,
+        "temp_max_abs": 34,
+        "kill_temp_c": -15,
+        "rain_min_abs": 200,
+        "rain_min_opt": 380,
+        "rain_max_opt": 800,
+        "rain_max_abs": 1400,
+        "ph_min_abs": 5.8,
+        "ph_min_opt": 6.5,
+        "ph_max_opt": 8,
+        "ph_max_abs": 8.6,
+        "max_slope_deg": 14,
+        "waterlogging_tolerance": 0.35
+      },
+      "nitrogen_demand_kg_ha": 110,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 6.5,
+      "reference_kind": "catalogue",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "maize",
+      "name_tr": "Tane Mısır",
+      "name_en": "Grain Maize",
+      "scientific_name": "Zea mays L.",
+      "season_type": "summer_crop",
+      "sowing_doy": 110,
+      "stage_days": {
+        "ini": 25,
+        "dev": 40,
+        "mid": 45,
+        "late": 30
+      },
+      "kc": {
+        "ini": 0.3,
+        "mid": 1.2,
+        "end": 0.35
+      },
+      "ky_seasonal": 1.25,
+      "root_depth_m": 1.4,
+      "depletion_fraction_p": 0.55,
+      "base_temp_c": 8,
+      "upper_temp_c": 34,
+      "ecocrop": {
+        "temp_min_abs": 10,
+        "temp_min_opt": 18,
+        "temp_max_opt": 30,
+        "temp_max_abs": 40,
+        "kill_temp_c": -1,
+        "rain_min_abs": 350,
+        "rain_min_opt": 600,
+        "rain_max_opt": 1200,
+        "rain_max_abs": 2000,
+        "ph_min_abs": 5.2,
+        "ph_min_opt": 5.8,
+        "ph_max_opt": 7.5,
+        "ph_max_abs": 8.2,
+        "max_slope_deg": 8,
+        "waterlogging_tolerance": 0.4
+      },
+      "nitrogen_demand_kg_ha": 220,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 13,
+      "reference_kind": "catalogue",
+      "ky_source": "FAO66_T1"
+    },
+    {
+      "id": "sunflower",
+      "name_tr": "Ayçiçeği",
+      "name_en": "Sunflower",
+      "scientific_name": "Helianthus annuus L.",
+      "season_type": "summer_crop",
+      "sowing_doy": 105,
+      "stage_days": {
+        "ini": 25,
+        "dev": 35,
+        "mid": 45,
+        "late": 25
+      },
+      "kc": {
+        "ini": 0.35,
+        "mid": 1.15,
+        "end": 0.35
+      },
+      "ky_seasonal": 0.95,
+      "root_depth_m": 1.5,
+      "depletion_fraction_p": 0.45,
+      "base_temp_c": 6,
+      "upper_temp_c": 34,
+      "ecocrop": {
+        "temp_min_abs": 8,
+        "temp_min_opt": 17,
+        "temp_max_opt": 28,
+        "temp_max_abs": 38,
+        "kill_temp_c": -2,
+        "rain_min_abs": 250,
+        "rain_min_opt": 450,
+        "rain_max_opt": 850,
+        "rain_max_abs": 1400,
+        "ph_min_abs": 5.5,
+        "ph_min_opt": 6.2,
+        "ph_max_opt": 7.8,
+        "ph_max_abs": 8.4,
+        "max_slope_deg": 12,
+        "waterlogging_tolerance": 0.35
+      },
+      "nitrogen_demand_kg_ha": 100,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 4.2,
+      "reference_kind": "catalogue",
+      "ky_source": "FAO66_T1"
+    },
+    {
+      "id": "chickpea",
+      "name_tr": "Nohut",
+      "name_en": "Chickpea",
+      "scientific_name": "Cicer arietinum L.",
+      "season_type": "spring_legume",
+      "sowing_doy": 85,
+      "stage_days": {
+        "ini": 20,
+        "dev": 30,
+        "mid": 35,
+        "late": 25
+      },
+      "kc": {
+        "ini": 0.4,
+        "mid": 1,
+        "end": 0.35
+      },
+      "ky_seasonal": 0.85,
+      "root_depth_m": 1,
+      "depletion_fraction_p": 0.5,
+      "base_temp_c": 4,
+      "upper_temp_c": 30,
+      "ecocrop": {
+        "temp_min_abs": 5,
+        "temp_min_opt": 15,
+        "temp_max_opt": 26,
+        "temp_max_abs": 35,
+        "kill_temp_c": -4,
+        "rain_min_abs": 200,
+        "rain_min_opt": 350,
+        "rain_max_opt": 650,
+        "rain_max_abs": 1100,
+        "ph_min_abs": 5.5,
+        "ph_min_opt": 6.2,
+        "ph_max_opt": 8,
+        "ph_max_abs": 8.6,
+        "max_slope_deg": 14,
+        "waterlogging_tolerance": 0.2
+      },
+      "nitrogen_demand_kg_ha": 40,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 2.8,
+      "reference_kind": "catalogue",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "sugar_beet",
+      "name_tr": "Şeker Pancarı",
+      "name_en": "Sugar Beet",
+      "scientific_name": "Beta vulgaris L.",
+      "season_type": "summer_root",
+      "sowing_doy": 95,
+      "stage_days": {
+        "ini": 30,
+        "dev": 45,
+        "mid": 65,
+        "late": 40
+      },
+      "kc": {
+        "ini": 0.35,
+        "mid": 1.2,
+        "end": 0.7
+      },
+      "ky_seasonal": 1,
+      "root_depth_m": 1.2,
+      "depletion_fraction_p": 0.55,
+      "base_temp_c": 3,
+      "upper_temp_c": 30,
+      "ecocrop": {
+        "temp_min_abs": 5,
+        "temp_min_opt": 15,
+        "temp_max_opt": 25,
+        "temp_max_abs": 34,
+        "kill_temp_c": -4,
+        "rain_min_abs": 350,
+        "rain_min_opt": 600,
+        "rain_max_opt": 1000,
+        "rain_max_abs": 1500,
+        "ph_min_abs": 6,
+        "ph_min_opt": 6.5,
+        "ph_max_opt": 7.8,
+        "ph_max_abs": 8.4,
+        "max_slope_deg": 7,
+        "waterlogging_tolerance": 0.35
+      },
+      "nitrogen_demand_kg_ha": 180,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 80,
+      "reference_kind": "catalogue",
+      "ky_source": "FAO66_T1"
+    },
+    {
+      "id": "olive",
+      "name_tr": "Zeytin",
+      "name_en": "Olive",
+      "scientific_name": "Olea europaea L.",
+      "season_type": "perennial_orchard",
+      "sowing_doy": 60,
+      "stage_days": {
+        "ini": 40,
+        "dev": 70,
+        "mid": 100,
+        "late": 60
+      },
+      "kc": {
+        "ini": 0.55,
+        "mid": 0.7,
+        "end": 0.65
+      },
+      "ky_seasonal": 0.75,
+      "root_depth_m": 1.6,
+      "depletion_fraction_p": 0.65,
+      "base_temp_c": 7,
+      "upper_temp_c": 36,
+      "ecocrop": {
+        "temp_min_abs": 7,
+        "temp_min_opt": 16,
+        "temp_max_opt": 28,
+        "temp_max_abs": 40,
+        "kill_temp_c": -7,
+        "rain_min_abs": 250,
+        "rain_min_opt": 450,
+        "rain_max_opt": 900,
+        "rain_max_abs": 1300,
+        "ph_min_abs": 5.5,
+        "ph_min_opt": 6.5,
+        "ph_max_opt": 8.2,
+        "ph_max_abs": 8.6,
+        "max_slope_deg": 22,
+        "waterlogging_tolerance": 0.15
+      },
+      "nitrogen_demand_kg_ha": 90,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 9,
+      "reference_kind": "catalogue",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "aronia",
+      "name_tr": "Aronya",
+      "scientific_name": "Aronia melanocarpa",
+      "season_type": "perennial_orchard",
+      "yield_product": "taze meyve",
+      "sowing_doy": 91,
+      "stage_days": {
+        "ini": 25,
+        "dev": 45,
+        "mid": 65,
+        "late": 35
+      },
+      "kc": {
+        "ini": 0.45,
+        "mid": 0.95,
+        "end": 0.7
+      },
+      "ky_seasonal": 1,
+      "ecocrop": {
+        "temp_min_abs": 3,
+        "temp_min_opt": 14,
+        "temp_max_opt": 24,
+        "temp_max_abs": 35,
+        "kill_temp_c": -30,
+        "ph_min_abs": 4.8,
+        "ph_min_opt": 6,
+        "ph_max_opt": 6.5,
+        "ph_max_abs": 8,
+        "max_slope_deg": 12,
+        "waterlogging_tolerance": 0.35
+      },
+      "root_depth_m": 0.9,
+      "depletion_fraction_p": 0.5,
+      "root_source": "proxy_bush",
+      "reference_yield_t_ha": 15,
+      "reference_kind": "catalogue",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "jujube",
+      "name_tr": "Hünnap",
+      "scientific_name": "Ziziphus jujuba",
+      "season_type": "perennial_orchard",
+      "yield_product": "taze meyve",
+      "sowing_doy": 111,
+      "stage_days": {
+        "ini": 25,
+        "dev": 45,
+        "mid": 70,
+        "late": 35
+      },
+      "kc": {
+        "ini": 0.4,
+        "mid": 0.85,
+        "end": 0.6
+      },
+      "ky_seasonal": 0.85,
+      "ecocrop": {
+        "temp_min_abs": 6,
+        "temp_min_opt": 20,
+        "temp_max_opt": 30,
+        "temp_max_abs": 39,
+        "kill_temp_c": -23,
+        "ph_min_abs": 4.5,
+        "ph_min_opt": 5.5,
+        "ph_max_opt": 8,
+        "ph_max_abs": 9,
+        "max_slope_deg": 15,
+        "waterlogging_tolerance": 0.2
+      },
+      "root_depth_m": 1.5,
+      "depletion_fraction_p": 0.5,
+      "root_source": "proxy_stone",
+      "reference_yield_t_ha": 15,
+      "reference_kind": "catalogue",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "lavender",
+      "name_tr": "Lavanta",
+      "scientific_name": "Lavandula angustifolia",
+      "season_type": "perennial_herb",
+      "yield_product": "kuru çiçek",
+      "sowing_doy": 91,
+      "stage_days": {
+        "ini": 20,
+        "dev": 40,
+        "mid": 35,
+        "late": 20
+      },
+      "kc": {
+        "ini": 0.35,
+        "mid": 0.7,
+        "end": 0.45
+      },
+      "ky_seasonal": 0.75,
+      "ecocrop": {
+        "temp_min_abs": 4,
+        "temp_min_opt": 16,
+        "temp_max_opt": 27,
+        "temp_max_abs": 38,
+        "kill_temp_c": -23,
+        "ph_min_abs": 5.5,
+        "ph_min_opt": 6.5,
+        "ph_max_opt": 7.5,
+        "ph_max_abs": 8.6,
+        "max_slope_deg": 18,
+        "waterlogging_tolerance": 0.05
+      },
+      "root_depth_m": 0.6,
+      "depletion_fraction_p": 0.4,
+      "root_source": "proxy_herb",
+      "reference_yield_t_ha": 2,
+      "reference_kind": "catalogue",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "tomato",
+      "name_tr": "Domates",
+      "scientific_name": "Solanum lycopersicum",
+      "season_type": "summer_vegetable",
+      "yield_product": "açık tarla • sofralık",
+      "sowing_doy": 135,
+      "stage_days": {
+        "ini": 25,
+        "dev": 35,
+        "mid": 45,
+        "late": 30
+      },
+      "kc": {
+        "ini": 0.6,
+        "mid": 1.15,
+        "end": 0.8
+      },
+      "ky_seasonal": 1.05,
+      "ecocrop": {
+        "temp_min_abs": 8,
+        "temp_min_opt": 18,
+        "temp_max_opt": 26,
+        "temp_max_abs": 36,
+        "kill_temp_c": -1,
+        "ph_min_abs": 5,
+        "ph_min_opt": 6,
+        "ph_max_opt": 7,
+        "ph_max_abs": 8.2,
+        "max_slope_deg": 10,
+        "waterlogging_tolerance": 0.2
+      },
+      "root_depth_m": 1.1,
+      "depletion_fraction_p": 0.4,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 46,
+      "reference_kind": "catalogue",
+      "ky_source": "FAO66_T1"
+    },
+    {
+      "id": "pepper",
+      "name_tr": "Biber",
+      "scientific_name": "Capsicum annuum",
+      "season_type": "summer_vegetable",
+      "yield_product": "açık tarla • sivri biber",
+      "sowing_doy": 140,
+      "stage_days": {
+        "ini": 25,
+        "dev": 35,
+        "mid": 45,
+        "late": 25
+      },
+      "kc": {
+        "ini": 0.6,
+        "mid": 1.05,
+        "end": 0.9
+      },
+      "ky_seasonal": 1.1,
+      "ecocrop": {
+        "temp_min_abs": 9,
+        "temp_min_opt": 18,
+        "temp_max_opt": 28,
+        "temp_max_abs": 37,
+        "kill_temp_c": -1,
+        "ph_min_abs": 5.2,
+        "ph_min_opt": 6,
+        "ph_max_opt": 7,
+        "ph_max_abs": 8,
+        "max_slope_deg": 9,
+        "waterlogging_tolerance": 0.18
+      },
+      "root_depth_m": 0.75,
+      "depletion_fraction_p": 0.3,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 15.2,
+      "reference_kind": "catalogue",
+      "ky_source": "FAO66_T1"
+    },
+    {
+      "id": "eggplant",
+      "name_tr": "Patlıcan",
+      "scientific_name": "Solanum melongena",
+      "season_type": "summer_vegetable",
+      "yield_product": "açık tarla • taze ürün",
+      "sowing_doy": 140,
+      "stage_days": {
+        "ini": 30,
+        "dev": 35,
+        "mid": 45,
+        "late": 25
+      },
+      "kc": {
+        "ini": 0.6,
+        "mid": 1.05,
+        "end": 0.9
+      },
+      "ky_seasonal": 1,
+      "ecocrop": {
+        "temp_min_abs": 11,
+        "temp_min_opt": 21,
+        "temp_max_opt": 29,
+        "temp_max_abs": 39,
+        "kill_temp_c": 0,
+        "ph_min_abs": 5,
+        "ph_min_opt": 5.8,
+        "ph_max_opt": 7,
+        "ph_max_abs": 8.2,
+        "max_slope_deg": 9,
+        "waterlogging_tolerance": 0.2
+      },
+      "root_depth_m": 0.95,
+      "depletion_fraction_p": 0.45,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 20.5,
+      "reference_kind": "catalogue",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "cucumber",
+      "name_tr": "Salatalık",
+      "scientific_name": "Cucumis sativus",
+      "season_type": "summer_vegetable",
+      "yield_product": "açık tarla • sofralık",
+      "sowing_doy": 140,
+      "stage_days": {
+        "ini": 20,
+        "dev": 30,
+        "mid": 35,
+        "late": 20
+      },
+      "kc": {
+        "ini": 0.6,
+        "mid": 1,
+        "end": 0.75
+      },
+      "ky_seasonal": 1,
+      "ecocrop": {
+        "temp_min_abs": 9,
+        "temp_min_opt": 19,
+        "temp_max_opt": 27,
+        "temp_max_abs": 36,
+        "kill_temp_c": 0,
+        "ph_min_abs": 5,
+        "ph_min_opt": 6,
+        "ph_max_opt": 7,
+        "ph_max_abs": 8,
+        "max_slope_deg": 8,
+        "waterlogging_tolerance": 0.16
+      },
+      "root_depth_m": 0.95,
+      "depletion_fraction_p": 0.5,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 23.2,
+      "reference_kind": "catalogue",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "mulberry",
+      "name_tr": "Dut",
+      "scientific_name": "Morus alba",
+      "season_type": "perennial_orchard",
+      "yield_product": "taze dut",
+      "sowing_doy": 100,
+      "stage_days": {
+        "ini": 25,
+        "dev": 35,
+        "mid": 45,
+        "late": 30
+      },
+      "kc": {
+        "ini": 0.4,
+        "mid": 0.9,
+        "end": 0.65
+      },
+      "ky_seasonal": 0.85,
+      "ecocrop": {
+        "temp_min_abs": 4,
+        "temp_min_opt": 16,
+        "temp_max_opt": 27,
+        "temp_max_abs": 38,
+        "kill_temp_c": -22,
+        "ph_min_abs": 4.8,
+        "ph_min_opt": 6,
+        "ph_max_opt": 7.6,
+        "ph_max_abs": 8.6,
+        "max_slope_deg": 16,
+        "waterlogging_tolerance": 0.25
+      },
+      "root_depth_m": 1.5,
+      "depletion_fraction_p": 0.5,
+      "root_source": "proxy_tree",
+      "reference_yield_t_ha": 5.8,
+      "reference_kind": "catalogue",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "fig",
+      "name_tr": "İncir",
+      "scientific_name": "Ficus carica",
+      "season_type": "perennial_orchard",
+      "yield_product": "taze incir",
+      "sowing_doy": 100,
+      "stage_days": {
+        "ini": 30,
+        "dev": 50,
+        "mid": 65,
+        "late": 35
+      },
+      "kc": {
+        "ini": 0.4,
+        "mid": 0.9,
+        "end": 0.65
+      },
+      "ky_seasonal": 0.85,
+      "ecocrop": {
+        "temp_min_abs": 7,
+        "temp_min_opt": 20,
+        "temp_max_opt": 30,
+        "temp_max_abs": 39,
+        "kill_temp_c": -10,
+        "ph_min_abs": 5,
+        "ph_min_opt": 6,
+        "ph_max_opt": 7.8,
+        "ph_max_abs": 8.7,
+        "max_slope_deg": 15,
+        "waterlogging_tolerance": 0.12
+      },
+      "root_depth_m": 1.5,
+      "depletion_fraction_p": 0.5,
+      "root_source": "proxy_tree",
+      "reference_yield_t_ha": 6.5,
+      "reference_kind": "catalogue",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "apricot",
+      "name_tr": "Kayısı",
+      "scientific_name": "Prunus armeniaca",
+      "season_type": "perennial_orchard",
+      "yield_product": "taze kayısı",
+      "sowing_doy": 85,
+      "stage_days": {
+        "ini": 25,
+        "dev": 40,
+        "mid": 55,
+        "late": 35
+      },
+      "kc": {
+        "ini": 0.45,
+        "mid": 0.9,
+        "end": 0.65
+      },
+      "ky_seasonal": 1,
+      "ecocrop": {
+        "temp_min_abs": 3,
+        "temp_min_opt": 16,
+        "temp_max_opt": 26,
+        "temp_max_abs": 36,
+        "kill_temp_c": -22,
+        "ph_min_abs": 5.3,
+        "ph_min_opt": 6.3,
+        "ph_max_opt": 7.7,
+        "ph_max_abs": 8.6,
+        "max_slope_deg": 15,
+        "waterlogging_tolerance": 0.16
+      },
+      "root_depth_m": 1.5,
+      "depletion_fraction_p": 0.5,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 6.7,
+      "reference_kind": "catalogue",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "apple",
+      "name_tr": "Elma",
+      "scientific_name": "Malus domestica",
+      "season_type": "perennial_orchard",
+      "yield_product": "taze elma",
+      "sowing_doy": 100,
+      "stage_days": {
+        "ini": 25,
+        "dev": 45,
+        "mid": 75,
+        "late": 35
+      },
+      "kc": {
+        "ini": 0.45,
+        "mid": 0.95,
+        "end": 0.7
+      },
+      "ky_seasonal": 1,
+      "ecocrop": {
+        "temp_min_abs": 3,
+        "temp_min_opt": 15,
+        "temp_max_opt": 24,
+        "temp_max_abs": 34,
+        "kill_temp_c": -27,
+        "ph_min_abs": 4.8,
+        "ph_min_opt": 5.8,
+        "ph_max_opt": 7,
+        "ph_max_abs": 8.2,
+        "max_slope_deg": 14,
+        "waterlogging_tolerance": 0.2
+      },
+      "root_depth_m": 1.5,
+      "depletion_fraction_p": 0.5,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 16.8,
+      "reference_kind": "catalogue",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "almond",
+      "name_tr": "Badem",
+      "scientific_name": "Prunus dulcis",
+      "season_type": "perennial_orchard",
+      "yield_product": "kabuklu badem",
+      "sowing_doy": 80,
+      "stage_days": {
+        "ini": 30,
+        "dev": 50,
+        "mid": 70,
+        "late": 35
+      },
+      "kc": {
+        "ini": 0.4,
+        "mid": 0.9,
+        "end": 0.65
+      },
+      "ky_seasonal": 0.95,
+      "ecocrop": {
+        "temp_min_abs": 4,
+        "temp_min_opt": 17,
+        "temp_max_opt": 28,
+        "temp_max_abs": 37,
+        "kill_temp_c": -18,
+        "ph_min_abs": 5.2,
+        "ph_min_opt": 6,
+        "ph_max_opt": 7.8,
+        "ph_max_abs": 8.7,
+        "max_slope_deg": 16,
+        "waterlogging_tolerance": 0.1
+      },
+      "root_depth_m": 1.5,
+      "depletion_fraction_p": 0.4,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 2.7,
+      "reference_kind": "catalogue",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "pear",
+      "name_tr": "Armut",
+      "scientific_name": "Pyrus communis",
+      "season_type": "perennial_orchard",
+      "yield_product": "taze armut",
+      "sowing_doy": 100,
+      "stage_days": {
+        "ini": 25,
+        "dev": 40,
+        "mid": 65,
+        "late": 35
+      },
+      "kc": {
+        "ini": 0.45,
+        "mid": 0.95,
+        "end": 0.7
+      },
+      "ky_seasonal": 1,
+      "ecocrop": {
+        "temp_min_abs": 4,
+        "temp_min_opt": 16,
+        "temp_max_opt": 25,
+        "temp_max_abs": 35,
+        "kill_temp_c": -23,
+        "ph_min_abs": 5,
+        "ph_min_opt": 6,
+        "ph_max_opt": 7.3,
+        "ph_max_abs": 8.4,
+        "max_slope_deg": 14,
+        "waterlogging_tolerance": 0.25
+      },
+      "root_depth_m": 1.5,
+      "depletion_fraction_p": 0.5,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 21.9,
+      "reference_kind": "catalogue",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "plum",
+      "name_tr": "Erik",
+      "scientific_name": "Prunus domestica",
+      "season_type": "perennial_orchard",
+      "yield_product": "taze erik",
+      "sowing_doy": 90,
+      "stage_days": {
+        "ini": 25,
+        "dev": 40,
+        "mid": 65,
+        "late": 30
+      },
+      "kc": {
+        "ini": 0.45,
+        "mid": 0.9,
+        "end": 0.65
+      },
+      "ky_seasonal": 1,
+      "ecocrop": {
+        "temp_min_abs": 3,
+        "temp_min_opt": 15,
+        "temp_max_opt": 25,
+        "temp_max_abs": 35,
+        "kill_temp_c": -23,
+        "ph_min_abs": 4.8,
+        "ph_min_opt": 5.8,
+        "ph_max_opt": 7.3,
+        "ph_max_abs": 8.4,
+        "max_slope_deg": 14,
+        "waterlogging_tolerance": 0.23
+      },
+      "root_depth_m": 1.5,
+      "depletion_fraction_p": 0.5,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 17.4,
+      "reference_kind": "catalogue",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "oat_spring",
+      "name_tr": "Yulaf",
+      "scientific_name": "Avena sativa",
+      "season_type": "spring_cereal",
+      "yield_product": "kuru tane",
+      "sowing_doy": 75,
+      "stage_days": {
+        "ini": 20,
+        "dev": 30,
+        "mid": 45,
+        "late": 30
+      },
+      "kc": {
+        "ini": 0.3,
+        "mid": 1.15,
+        "end": 0.25
+      },
+      "ky_seasonal": 1,
+      "ecocrop": {
+        "temp_min_abs": 2,
+        "temp_min_opt": 12,
+        "temp_max_opt": 22,
+        "temp_max_abs": 32,
+        "kill_temp_c": -9,
+        "ph_min_abs": 4.8,
+        "ph_min_opt": 5.6,
+        "ph_max_opt": 7.2,
+        "ph_max_abs": 8.2,
+        "max_slope_deg": 12,
+        "waterlogging_tolerance": 0.35
+      },
+      "root_depth_m": 1.25,
+      "depletion_fraction_p": 0.55,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 2.88,
+      "reference_kind": "ankara_2024",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "triticale_winter",
+      "name_tr": "Tritikale",
+      "scientific_name": "× Triticosecale",
+      "season_type": "winter_cereal",
+      "yield_product": "kuru tane",
+      "sowing_doy": 285,
+      "stage_days": {
+        "ini": 25,
+        "dev": 125,
+        "mid": 55,
+        "late": 30
+      },
+      "kc": {
+        "ini": 0.4,
+        "mid": 1.15,
+        "end": 0.3
+      },
+      "ky_seasonal": 1,
+      "ecocrop": {
+        "temp_min_abs": 0,
+        "temp_min_opt": 10,
+        "temp_max_opt": 23,
+        "temp_max_abs": 34,
+        "kill_temp_c": -18,
+        "ph_min_abs": 4.8,
+        "ph_min_opt": 5.7,
+        "ph_max_opt": 7.6,
+        "ph_max_abs": 8.5,
+        "max_slope_deg": 12,
+        "waterlogging_tolerance": 0.32
+      },
+      "root_depth_m": 1.5,
+      "depletion_fraction_p": 0.55,
+      "root_source": "proxy_wheat",
+      "reference_yield_t_ha": 3.23,
+      "reference_kind": "ankara_2024",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "lentil_green",
+      "name_tr": "Yeşil Mercimek",
+      "scientific_name": "Lens culinaris",
+      "season_type": "spring_legume",
+      "yield_product": "kuru tane",
+      "sowing_doy": 75,
+      "stage_days": {
+        "ini": 20,
+        "dev": 30,
+        "mid": 40,
+        "late": 25
+      },
+      "kc": {
+        "ini": 0.4,
+        "mid": 1.1,
+        "end": 0.3
+      },
+      "ky_seasonal": 1,
+      "ecocrop": {
+        "temp_min_abs": 3,
+        "temp_min_opt": 12,
+        "temp_max_opt": 24,
+        "temp_max_abs": 34,
+        "kill_temp_c": -6,
+        "ph_min_abs": 5.3,
+        "ph_min_opt": 6.1,
+        "ph_max_opt": 7.8,
+        "ph_max_abs": 8.5,
+        "max_slope_deg": 10,
+        "waterlogging_tolerance": 0.12
+      },
+      "root_depth_m": 0.7,
+      "depletion_fraction_p": 0.5,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 1.11,
+      "reference_kind": "ankara_2024",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "safflower",
+      "name_tr": "Aspir",
+      "scientific_name": "Carthamus tinctorius",
+      "season_type": "spring_oilseed",
+      "yield_product": "yağlık tohum",
+      "sowing_doy": 80,
+      "stage_days": {
+        "ini": 25,
+        "dev": 35,
+        "mid": 45,
+        "late": 30
+      },
+      "kc": {
+        "ini": 0.35,
+        "mid": 1.1,
+        "end": 0.25
+      },
+      "ky_seasonal": 0.8,
+      "ecocrop": {
+        "temp_min_abs": 3,
+        "temp_min_opt": 16,
+        "temp_max_opt": 28,
+        "temp_max_abs": 38,
+        "kill_temp_c": -6,
+        "ph_min_abs": 5.4,
+        "ph_min_opt": 6.2,
+        "ph_max_opt": 7.8,
+        "ph_max_abs": 8.6,
+        "max_slope_deg": 12,
+        "waterlogging_tolerance": 0.12
+      },
+      "root_depth_m": 1.5,
+      "depletion_fraction_p": 0.6,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 0.94,
+      "reference_kind": "ankara_2024",
+      "ky_source": "FAO66_T1"
+    },
+    {
+      "id": "onion_dry",
+      "name_tr": "Kuru Soğan",
+      "scientific_name": "Allium cepa",
+      "season_type": "spring_vegetable",
+      "yield_product": "kuru baş",
+      "sowing_doy": 80,
+      "stage_days": {
+        "ini": 20,
+        "dev": 35,
+        "mid": 55,
+        "late": 35
+      },
+      "kc": {
+        "ini": 0.7,
+        "mid": 1.05,
+        "end": 0.75
+      },
+      "ky_seasonal": 1.1,
+      "ecocrop": {
+        "temp_min_abs": 3,
+        "temp_min_opt": 13,
+        "temp_max_opt": 25,
+        "temp_max_abs": 35,
+        "kill_temp_c": -5,
+        "ph_min_abs": 5.3,
+        "ph_min_opt": 6.2,
+        "ph_max_opt": 7.4,
+        "ph_max_abs": 8.2,
+        "max_slope_deg": 7,
+        "waterlogging_tolerance": 0.18
+      },
+      "root_depth_m": 0.45,
+      "depletion_fraction_p": 0.3,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 51.87,
+      "reference_kind": "ankara_2024",
+      "ky_source": "FAO66_T1"
+    },
+    {
+      "id": "carrot",
+      "name_tr": "Havuç",
+      "scientific_name": "Daucus carota subsp. sativus",
+      "season_type": "spring_root",
+      "yield_product": "taze kök",
+      "sowing_doy": 95,
+      "stage_days": {
+        "ini": 20,
+        "dev": 30,
+        "mid": 50,
+        "late": 25
+      },
+      "kc": {
+        "ini": 0.7,
+        "mid": 1.05,
+        "end": 0.95
+      },
+      "ky_seasonal": 1,
+      "ecocrop": {
+        "temp_min_abs": 3,
+        "temp_min_opt": 12,
+        "temp_max_opt": 22,
+        "temp_max_abs": 32,
+        "kill_temp_c": -4,
+        "ph_min_abs": 5.2,
+        "ph_min_opt": 6,
+        "ph_max_opt": 7.2,
+        "ph_max_abs": 8.1,
+        "max_slope_deg": 7,
+        "waterlogging_tolerance": 0.16
+      },
+      "root_depth_m": 0.75,
+      "depletion_fraction_p": 0.35,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 55.49,
+      "reference_kind": "ankara_2024",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "lettuce_iceberg",
+      "name_tr": "Marul (Iceberg)",
+      "scientific_name": "Lactuca sativa",
+      "season_type": "spring_vegetable",
+      "yield_product": "taze baş",
+      "sowing_doy": 90,
+      "stage_days": {
+        "ini": 15,
+        "dev": 20,
+        "mid": 25,
+        "late": 10
+      },
+      "kc": {
+        "ini": 0.7,
+        "mid": 1,
+        "end": 0.95
+      },
+      "ky_seasonal": 1,
+      "ecocrop": {
+        "temp_min_abs": 3,
+        "temp_min_opt": 10,
+        "temp_max_opt": 20,
+        "temp_max_abs": 29,
+        "kill_temp_c": -3,
+        "ph_min_abs": 5.3,
+        "ph_min_opt": 6.1,
+        "ph_max_opt": 7.2,
+        "ph_max_abs": 8.1,
+        "max_slope_deg": 7,
+        "waterlogging_tolerance": 0.22
+      },
+      "root_depth_m": 0.4,
+      "depletion_fraction_p": 0.3,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 40.33,
+      "reference_kind": "ankara_2024",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "spinach",
+      "name_tr": "Ispanak",
+      "scientific_name": "Spinacia oleracea",
+      "season_type": "spring_vegetable",
+      "yield_product": "taze yaprak",
+      "sowing_doy": 75,
+      "stage_days": {
+        "ini": 15,
+        "dev": 20,
+        "mid": 20,
+        "late": 5
+      },
+      "kc": {
+        "ini": 0.7,
+        "mid": 1,
+        "end": 0.95
+      },
+      "ky_seasonal": 1,
+      "ecocrop": {
+        "temp_min_abs": 0,
+        "temp_min_opt": 8,
+        "temp_max_opt": 18,
+        "temp_max_abs": 29,
+        "kill_temp_c": -7,
+        "ph_min_abs": 5.6,
+        "ph_min_opt": 6.4,
+        "ph_max_opt": 7.5,
+        "ph_max_abs": 8.2,
+        "max_slope_deg": 7,
+        "waterlogging_tolerance": 0.25
+      },
+      "root_depth_m": 0.4,
+      "depletion_fraction_p": 0.2,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 24.77,
+      "reference_kind": "ankara_2024",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "melon",
+      "name_tr": "Kavun",
+      "scientific_name": "Cucumis melo",
+      "season_type": "summer_vegetable",
+      "yield_product": "taze meyve",
+      "sowing_doy": 125,
+      "stage_days": {
+        "ini": 20,
+        "dev": 30,
+        "mid": 40,
+        "late": 20
+      },
+      "kc": {
+        "ini": 0.5,
+        "mid": 1.05,
+        "end": 0.75
+      },
+      "ky_seasonal": 1,
+      "ecocrop": {
+        "temp_min_abs": 10,
+        "temp_min_opt": 20,
+        "temp_max_opt": 30,
+        "temp_max_abs": 39,
+        "kill_temp_c": 0,
+        "ph_min_abs": 5.3,
+        "ph_min_opt": 6.1,
+        "ph_max_opt": 7.4,
+        "ph_max_abs": 8.4,
+        "max_slope_deg": 9,
+        "waterlogging_tolerance": 0.15
+      },
+      "root_depth_m": 1.15,
+      "depletion_fraction_p": 0.4,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 14.41,
+      "reference_kind": "ankara_2024",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "watermelon",
+      "name_tr": "Karpuz",
+      "scientific_name": "Citrullus lanatus",
+      "season_type": "summer_vegetable",
+      "yield_product": "taze meyve",
+      "sowing_doy": 130,
+      "stage_days": {
+        "ini": 20,
+        "dev": 30,
+        "mid": 35,
+        "late": 25
+      },
+      "kc": {
+        "ini": 0.4,
+        "mid": 1,
+        "end": 0.75
+      },
+      "ky_seasonal": 1.1,
+      "ecocrop": {
+        "temp_min_abs": 11,
+        "temp_min_opt": 21,
+        "temp_max_opt": 31,
+        "temp_max_abs": 40,
+        "kill_temp_c": 0,
+        "ph_min_abs": 5,
+        "ph_min_opt": 5.8,
+        "ph_max_opt": 7.2,
+        "ph_max_abs": 8.1,
+        "max_slope_deg": 9,
+        "waterlogging_tolerance": 0.12
+      },
+      "root_depth_m": 1.15,
+      "depletion_fraction_p": 0.4,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 31.31,
+      "reference_kind": "ankara_2024",
+      "ky_source": "FAO66_T1"
+    },
+    {
+      "id": "bean_green",
+      "name_tr": "Taze Fasulye",
+      "scientific_name": "Phaseolus vulgaris",
+      "season_type": "summer_vegetable",
+      "yield_product": "taze bakla",
+      "sowing_doy": 132,
+      "stage_days": {
+        "ini": 15,
+        "dev": 25,
+        "mid": 30,
+        "late": 15
+      },
+      "kc": {
+        "ini": 0.5,
+        "mid": 1.05,
+        "end": 0.9
+      },
+      "ky_seasonal": 1.15,
+      "ecocrop": {
+        "temp_min_abs": 8,
+        "temp_min_opt": 16,
+        "temp_max_opt": 25,
+        "temp_max_abs": 34,
+        "kill_temp_c": 0,
+        "ph_min_abs": 5.2,
+        "ph_min_opt": 6,
+        "ph_max_opt": 7.2,
+        "ph_max_abs": 8.1,
+        "max_slope_deg": 9,
+        "waterlogging_tolerance": 0.15
+      },
+      "root_depth_m": 0.6,
+      "depletion_fraction_p": 0.45,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 10.27,
+      "reference_kind": "ankara_2024",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "sour_cherry",
+      "name_tr": "Vişne",
+      "scientific_name": "Prunus cerasus",
+      "season_type": "perennial_orchard",
+      "yield_product": "taze vişne",
+      "sowing_doy": 95,
+      "stage_days": {
+        "ini": 20,
+        "dev": 30,
+        "mid": 50,
+        "late": 30
+      },
+      "kc": {
+        "ini": 0.45,
+        "mid": 0.95,
+        "end": 0.7
+      },
+      "ky_seasonal": 1,
+      "ecocrop": {
+        "temp_min_abs": 3,
+        "temp_min_opt": 14,
+        "temp_max_opt": 24,
+        "temp_max_abs": 34,
+        "kill_temp_c": -27,
+        "ph_min_abs": 5,
+        "ph_min_opt": 6,
+        "ph_max_opt": 7.4,
+        "ph_max_abs": 8.2,
+        "max_slope_deg": 15,
+        "waterlogging_tolerance": 0.22
+      },
+      "root_depth_m": 1.5,
+      "depletion_fraction_p": 0.5,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 4.87,
+      "reference_kind": "ankara_2024",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "sweet_cherry",
+      "name_tr": "Kiraz",
+      "scientific_name": "Prunus avium",
+      "season_type": "perennial_orchard",
+      "yield_product": "taze kiraz",
+      "sowing_doy": 95,
+      "stage_days": {
+        "ini": 20,
+        "dev": 30,
+        "mid": 45,
+        "late": 25
+      },
+      "kc": {
+        "ini": 0.45,
+        "mid": 0.95,
+        "end": 0.7
+      },
+      "ky_seasonal": 1,
+      "ecocrop": {
+        "temp_min_abs": 4,
+        "temp_min_opt": 15,
+        "temp_max_opt": 25,
+        "temp_max_abs": 34,
+        "kill_temp_c": -23,
+        "ph_min_abs": 5.2,
+        "ph_min_opt": 6.1,
+        "ph_max_opt": 7.4,
+        "ph_max_abs": 8.3,
+        "max_slope_deg": 14,
+        "waterlogging_tolerance": 0.15
+      },
+      "root_depth_m": 1.5,
+      "depletion_fraction_p": 0.5,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 9.61,
+      "reference_kind": "ankara_2024",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "quince",
+      "name_tr": "Ayva",
+      "scientific_name": "Cydonia oblonga",
+      "season_type": "perennial_orchard",
+      "yield_product": "taze ayva",
+      "sowing_doy": 105,
+      "stage_days": {
+        "ini": 25,
+        "dev": 45,
+        "mid": 70,
+        "late": 35
+      },
+      "kc": {
+        "ini": 0.45,
+        "mid": 0.95,
+        "end": 0.7
+      },
+      "ky_seasonal": 1,
+      "ecocrop": {
+        "temp_min_abs": 4,
+        "temp_min_opt": 16,
+        "temp_max_opt": 26,
+        "temp_max_abs": 36,
+        "kill_temp_c": -20,
+        "ph_min_abs": 5,
+        "ph_min_opt": 6,
+        "ph_max_opt": 7.2,
+        "ph_max_abs": 8,
+        "max_slope_deg": 13,
+        "waterlogging_tolerance": 0.3
+      },
+      "root_depth_m": 1.5,
+      "depletion_fraction_p": 0.5,
+      "root_source": "proxy_pear",
+      "reference_yield_t_ha": 22.51,
+      "reference_kind": "ankara_2024",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "table_grape",
+      "name_tr": "Sofralık Üzüm (Çekirdekli)",
+      "scientific_name": "Vitis vinifera",
+      "season_type": "perennial_orchard",
+      "yield_product": "taze salkım",
+      "sowing_doy": 110,
+      "stage_days": {
+        "ini": 25,
+        "dev": 40,
+        "mid": 60,
+        "late": 35
+      },
+      "kc": {
+        "ini": 0.3,
+        "mid": 0.85,
+        "end": 0.45
+      },
+      "ky_seasonal": 0.85,
+      "ecocrop": {
+        "temp_min_abs": 7,
+        "temp_min_opt": 17,
+        "temp_max_opt": 28,
+        "temp_max_abs": 38,
+        "kill_temp_c": -18,
+        "ph_min_abs": 5,
+        "ph_min_opt": 6,
+        "ph_max_opt": 7.7,
+        "ph_max_abs": 8.5,
+        "max_slope_deg": 18,
+        "waterlogging_tolerance": 0.12
+      },
+      "root_depth_m": 1.5,
+      "depletion_fraction_p": 0.35,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 9.79,
+      "reference_kind": "ankara_2024",
+      "ky_source": "scenario"
+    },
+    {
+      "id": "blackberry",
+      "name_tr": "Böğürtlen",
+      "scientific_name": "Rubus subgen. Rubus",
+      "season_type": "perennial_orchard",
+      "yield_product": "taze meyve",
+      "sowing_doy": 100,
+      "stage_days": {
+        "ini": 20,
+        "dev": 35,
+        "mid": 50,
+        "late": 30
+      },
+      "kc": {
+        "ini": 0.3,
+        "mid": 1.05,
+        "end": 0.5
+      },
+      "ky_seasonal": 1,
+      "ecocrop": {
+        "temp_min_abs": 3,
+        "temp_min_opt": 15,
+        "temp_max_opt": 25,
+        "temp_max_abs": 34,
+        "kill_temp_c": -17,
+        "ph_min_abs": 4.6,
+        "ph_min_opt": 5.5,
+        "ph_max_opt": 6.7,
+        "ph_max_abs": 7.6,
+        "max_slope_deg": 12,
+        "waterlogging_tolerance": 0.18
+      },
+      "root_depth_m": 0.9,
+      "depletion_fraction_p": 0.5,
+      "root_source": "FAO56_T22",
+      "reference_yield_t_ha": 19.41,
+      "reference_kind": "ankara_2024",
+      "ky_source": "scenario"
+    }
+  ]
+}
