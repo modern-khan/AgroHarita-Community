@@ -16,7 +16,7 @@ permissions:
 jobs:
   test:
     runs-on: windows-2025
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - name: Kaynak kodunu al
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,7 +39,7 @@ jobs:
           $unexpected = git -c core.quotePath=false ls-files | Where-Object {
             ($_ -match '^(data|raw|local-data|bin|obj|dist)/' -and $_ -notin $allowed) -or
             ($_ -match '\.(exe|dll|pdb|bin|tif|tiff|vrt|gz|zip|pfx|p12|key|pem|geojson|kml|kmz|gpx)$' -and
-              $_ -cnotin @('open-data/dagyaka.zip','open-data/buildings.zip')) -or
+              $_ -cnotmatch '^open-data/(ankara|footprints|water|weather|terrain-[0-5])\.zip$') -or
             $_ -match '\.agroparsel(\.|$)|(^|/)\.env(\.|$)' -or
             ($_ -match '\.json$' -and $_ -notin $allowed)
           }
@@ -50,7 +50,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Git dışında tutulmalı: $sample" }
           }
           if (git status --porcelain) { throw 'Testler çalışma ağacını değiştirdi.' }
-      - name: Windows uygulamasını ve Dağyaka verisini indirilebilir dosyalara ekle
+      - name: Windows uygulamasını ve Ankara il verisini indirilebilir dosyalara ekle
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -60,12 +60,13 @@ jobs:
             dist/AgroHarita-Source.zip
             dist/SHA256SUMS.txt
           if-no-files-found: error
+          compression-level: 0
 
   clean-install:
     needs: test
     if: github.event_name != 'pull_request'
     runs-on: windows-2025
-    timeout-minutes: 6
+    timeout-minutes: 15
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:

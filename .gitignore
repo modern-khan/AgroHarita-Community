@@ -12,8 +12,11 @@
 *.bak
 *.tmp
 *.zip
-!/open-data/dagyaka.zip
-!/open-data/buildings.zip
+!/open-data/ankara.zip
+!/open-data/terrain-[0-5].zip
+!/open-data/footprints.zip
+!/open-data/water.zip
+!/open-data/weather.zip
 *.7z
 *.bin
 *.gz

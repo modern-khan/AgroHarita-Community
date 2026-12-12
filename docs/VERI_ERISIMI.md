@@ -2,19 +2,27 @@
 
 ## 1. İndirmeden kullanabileceğiniz veriler
 
-Windows paketinin tamamını bir klasöre çıkarın. `AcikVeri.bat` dosyasını açın veya `Baslat.bat` içinde Dağyaka ve çevresini seçin. İnternet ve hesap gerekmez. İlk kontrol için enlem 40.0776, boylam 32.655701 girin. Merkez hücresi 2021 haritasında yapılaşmış görünür. Ürün puanları için “Yakındaki tarlayı göster” düğmesini kullanın. Arazi ve iklim sekmesinde katman değerlerini inceleyin. Demo seçeneği bilgisayarda üretilmiş değerlerle çalışır.
+Windows ZIP’inin tamamını bir klasöre çıkarın. `AcikVeri.bat` dosyasını açın veya `Baslat.bat` içinde “Ankara il geneli” seçeneğini kullanın. İnternet ve hesap gerekmez. İlk kontrol için enlem 40.0776, boylam 32.655701 girebilirsiniz. Dağyaka işareti yapılaşmış bir hücreye denk gelir. Puanları görmek için “Yakındaki tarlayı göster” düğmesine basın.
 
-Kesit yaklaşık 32,30–33,05° doğu ve 39,82–40,36° kuzey arasındadır. 2.700 × 1.944 hücre, Ankara'nın yaklaşık 63 × 60 km'lik bir bölümünü kapsar. Dikdörtgenin kenarları idari sınır göstermez. Dağyaka dışındaki bir koordinat bu alan içinde kalıyorsa inceleyebilirsiniz. Alan özetleri ekranda görünen örneklere aittir.
+Harita Ankara’nın 25 ilçesini kapsar. “Tüm Ankara” il görünümüne, “Dağyaka” başlangıç konumuna döner. İl içinde haritayı yakınlaştırın, tarlayı seçin veya enlem ve boylam girin. Alan özeti ekrandaki örneklere aittir. Yapılaşmış alan, kalıcı su ve gerekli girdileri eksik noktalar puanlanmaz.
+
+[Ankara il sınırı · © OpenStreetMap contributors](https://www.openstreetmap.org/relation/223422)
+
+[Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
+
+Sürüm 175’in tam sınır veritabanı `ankara-data/boundary.json` içindedir. Sınır uygulama içinde hesaplamaya dahil edilecek hücreleri seçer. Kadastro veya resmî parsel sınırı doğrulaması için yetkili kuruma başvurun.
 
 Yükseklik, eğim ve bakı yaklaşık 30 m aralıklıdır. Toprak özellikleri 250 m, iklim normalleri yaklaşık 1 km, don ve toprak nemi yaklaşık 9 km ölçeğindedir. Yakınlaştırma ve haritada 30 m aralıklarla gösterim, toprak örneğinin çözünürlüğünü değiştirmez. Ürün puanları ön değerlendirme içindir. Hasat tahmini için yerel kalibrasyon ve saha kontrolü gerekir.
 
-Su yolları kesit içindeki yüksekliklerden hesaplandı. Her 3 × 3 hücrenin ortalama yüksekliği alınır. D8 yöntemi suyu sekiz komşudan aşağı yönde en dik olana yönlendirir. Çevreden içeri giren su bilinmiyor. Çukurlarda ve düz alanlarda iz erken bitebilir. Gelen su 35 mm örnek yağış ve GCN250 eğri numarasına dayalı bir senaryodur. Katkı veren hücrelerde eğri numarası eksikse hacim boş bırakılır. 2021 ortalama akışı ve geçmiş toprak nemi ayrı katmanlardır.
+Su yolları Ankara’yı ve çevresini kapsayan yüksekliklerden hesaplandı. Her 3 × 3 hücrenin ortalama yüksekliği alınır. D8 yöntemi suyu sekiz komşudan aşağı yönde en dik olana yönlendirir. İl sınırını geçen akışlar veri alanı içinde izlenir. Dikdörtgen veri alanı dışından gelen su bilinmiyor. Çukurlarda ve düz alanlarda iz erken bitebilir. Gelen su 35 mm örnek yağış ve GCN250 eğri numarasına dayalı bir senaryodur. Katkı veren hücrelerde eğri numarası eksikse hacim boş bırakılır. 2021 ortalama akışı ve geçmiş toprak nemi ayrı katmanlardır.
 
 ## 2. Elinizde hazır bir il paketi varsa
 
-`Baslat.bat` içinde “Bilgisayarımdaki bir il paketini aç” seçeneğini kullanın. Alternatif olarak `Ankara.bat` dosyasını açın. ZIP'i önce çıkarın. `grids.json`, `boundary.json` ve `terrain.bin` dosyalarının birlikte bulunduğu klasörü seçin. Tam il paketiyle açık kesiti ayrı klasörlerde tutun. Bir paketteki tek bir dosyayı diğerine kopyalamak ızgaraları kaydırabilir. İndirilen ham GeoTIFF veya GeoJSON dosyaları doğrudan uygulamada açılmaz.
+`Baslat.bat` içinde “Bilgisayarımdaki bir il paketini aç” seçeneğini kullanın. Alternatif olarak `Ankara.bat` dosyasını açın. ZIP'i önce çıkarın. `grids.json`, `boundary.json` ve `terrain.bin` dosyalarının birlikte bulunduğu klasörü seçin. Harici verileri kurulumun `ankara-data` klasöründen ayrı tutun. Bir paketteki tek bir dosyayı diğerine kopyalamak ızgaraları kaydırabilir. İndirilen ham GeoTIFF veya GeoJSON dosyaları doğrudan uygulamada açılmaz.
 
-## 3. İl paketinde kullanılan diğer kaynaklar
+## 3. Eski harici paketteki alternatif katmanlar
+
+Aşağıdaki indirmeler Community sürümünde Ankara’yı incelemek için gerekli değildir. Bu kaynakları daha önce hazırlanan harici veri paketini yeniden kurmak isteyenler kullanabilir.
 
 ### Akış yönü ve birikimi · HydroSHEDS
 
@@ -24,7 +32,7 @@ Su yolları kesit içindeki yüksekliklerden hesaplandı. Her 3 × 3 hücrenin o
 
 V1 için Flow direction ve Flow accumulation ürünlerini seçin. 3 arc-second çözünürlükte Avrupa listesinden her iki ürünün n30e030 ve n40e030 karolarını alın. Yön için `n30e030_dir.zip` ve `n40e030_dir.zip`, birikim için aynı adların `_acc.zip` biçimleri gerekir. İki grubu ayrı birleştirin. WGS84'te aynı başlangıç ve hücre aralığını koruyun. Yön kodları kategoriktir. Ortalama almayın. Maske dışındaki değerler yön için 255, birikim için 4294967295 olmalıdır. Yerel dönüştürücü `hidroloji/HydroSHEDS_dir_3s.tif` ve `hidroloji/HydroSHEDS_acc_3s.tif` bekler. Gelen suyu araç hesaplar. Kullanma ve yeniden dağıtma koşullarını ayrı inceleyin.
 
-### İl sınırı · geoBoundaries
+### Önceki il sınırı · geoBoundaries
 
 [Türkiye, ADM1 üstverisi ve indirme adresleri](https://www.geoboundaries.org/api/current/gbOpen/TUR/ADM1/)
 
@@ -48,7 +56,7 @@ Aşağıdaki bağlantılar eski tam il paketinde kullanılan v20250204 sürümü
 
 [Organik karbon, 0–30 cm, 2020–2022](https://s3.opengeohub.org/global-soil/global_soil_props_v20250204_mosaics/oc_iso.10694.1995.wpml_m_30m_b0cm..30cm_20200101_20221231_g_epsg.4326_v20250204.tif)
 
-Küresel dosyalar çok büyüktür. QGIS'te bağlantıyı uzak raster olarak açıp çalışma alanını kesin. Kaynak ölçeğini ve eksik değerleri inceleyin. İl dönüştürücüsü `toprak/ph.h2o.tif` ve `toprak/soc.tif` içinde pH × 10 ve g/kg × 10 ham değerleri bekler. Bu sürümün paylaşım koşulları ayrıca doğrulanmalıdır. Dağyaka paketi iki özelliği de ISRIC'ten alır.
+Küresel dosyalar çok büyüktür. QGIS'te bağlantıyı uzak raster olarak açıp çalışma alanını kesin. Kaynak ölçeğini ve eksik değerleri inceleyin. İl dönüştürücüsü `toprak/ph.h2o.tif` ve `toprak/soc.tif` içinde pH × 10 ve g/kg × 10 ham değerleri bekler. Bu sürümün paylaşım koşulları ayrıca doğrulanmalıdır. Ankara açık veri paketi iki özelliği de ISRIC'ten alır.
 
 ## 4. Dahil edilen katmanların asıl kaynakları
 
@@ -90,6 +98,6 @@ Türkiye kayıtları için veri bağlantıları kataloğunu kullanın. `building
 
 [Kaynak klasörü, dosya adları ve çalıştırma komutları](https://github.com/modern-khan/AgroHarita-Community/blob/main/docs/VERI.md)
 
-Kaynak arşivindeki `docs/VERI.md` dosyasını açın. Bu teknik işlem Python ve önceden hazırlanmış rasterler gerektirir. Araç tüm internet kaynaklarını kendiliğinden indirmez. `AGROHARITA_SOURCE` ile girdi, `AGROHARITA_OUTPUT` ile ayrı ve boş bir çıktı klasörü seçin. Görüntüyü atlamak için `AGROHARITA_SKIP_IMAGERY` değerini 1 yapın. Sırayla `tools/prepare.py` ve `tools/worldcover.py` çalıştırın. Binalar isteğe bağlıdır. Çıktıyı `test.bat` ile sınayın ve il paketi olarak açın.
+Harici paket için kaynak arşivindeki `docs/VERI.md` dosyasını açın. Bu teknik işlem Python ve önceden hazırlanmış rasterler gerektirir. Araç tüm internet kaynaklarını kendiliğinden indirmez. `AGROHARITA_SOURCE` ile girdi, `AGROHARITA_OUTPUT` ile ayrı ve boş bir çıktı klasörü seçin. Görüntüyü atlamak için `AGROHARITA_SKIP_IMAGERY` değerini 1 yapın. Sırayla `tools/prepare.py` ve `tools/worldcover.py` çalıştırın. Binalar isteğe bağlıdır. Çıktıyı `test.bat` ile sınayın ve il paketi olarak açın.
 
 Atıflar, yapılan değişiklikler ve lisans bağlantıları uygulamanın yanındaki `NOTICE.md` dosyasında yer alır. Sağlayıcı koşulları değişebilir. Başka bir paket paylaşmadan önce kullandığınız sürümün koşullarını kontrol edin.

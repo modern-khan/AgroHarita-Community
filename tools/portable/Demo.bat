@@ -6,5 +6,5 @@ if not exist "demo-data\SYNTHETIC" (
   echo Demo paketi eksik. ZIP dosyasinin tamamini klasore cikarin. 1>&2
   exit /b 1
 )
-start "" "AgroHaritaAnkara.exe"
+start "" "AgroHaritaAnkara.exe" --demo
 exit /b %errorlevel%

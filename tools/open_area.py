@@ -1,51 +1,27 @@
-"""Build the reviewed Dağyaka cutout. No imagery, administrative geometry or HydroSHEDS inputs."""
+"""Rebuild Ankara's open layers from independent rectangular source grids (see open-data/README.md)."""
 import argparse
-import gzip
+import calendar
+import datetime as dt
+import hashlib
 import json
-import math
 import re
 import zipfile
 from pathlib import Path
-from tempfile import TemporaryDirectory
-from urllib.request import urlopen
-
+from zoneinfo import ZoneInfo
 import numpy as np
 import rasterio as rio
 from rasterio.vrt import WarpedVRT
+from rasterio.merge import merge
+from contextlib import ExitStack
+import worldcover
 
-W, N, WIDTH, HEIGHT = 32.30, 40.36, 2700, 1944
-DEPTHS = (("0-5", 5), ("5-15", 10), ("15-30", 15))
+ROOT = Path(__file__).resolve().parents[1]
+W, N = 30.82 - .5/3600, 40.78 + .5/3600
+WIDTH, HEIGHT, STEP = 11124, 7704, 1/3600
+TERRAIN = dict(west=W, north=N, cols=WIDTH, rows=HEIGHT, dx=STEP, dy=STEP)
+HYDRO = dict(west=W, north=N, cols=WIDTH//3, rows=HEIGHT//3, dx=3*STEP, dy=3*STEP)
+DEPTHS = (("0-5",5),("5-15",10),("15-30",15))
 SOIL_CRS = "+proj=igh +lon_0=0 +datum=WGS84 +units=m +no_defs"
-
-
-def soil_mean(name, cache, grid):
-    total = np.zeros((HEIGHT, WIDTH), dtype="float32")
-    for depth, weight in DEPTHS:
-        layer = f"{name}_{depth}cm_mean"
-        path = cache / (layer + ".tif")
-        url = (f"https://maps.isric.org/mapserv/{name}?SERVICE=WCS&VERSION=2.0.1"
-               f"&REQUEST=GetCoverage&COVERAGEID={layer}&SUBSET=x%283534000%2C3601000%29"
-               "&SUBSET=y%284432000%2C4493500%29&FORMAT=image%2Ftiff")
-        if not path.exists():
-            with urlopen(url, timeout=90) as response:
-                raw = response.read(2000001)
-            if len(raw) > 2000000 or raw[:2] not in (b"II", b"MM"):
-                raise ValueError(layer)
-            path.write_bytes(raw)
-        with rio.open(path) as src:
-            if src.res != (250, 250) or tuple(src.bounds) != (3534000, 4432000, 3601000, 4493500):
-                raise ValueError(layer)
-            with WarpedVRT(src, src_crs=SOIL_CRS, crs="EPSG:4326", width=WIDTH, height=HEIGHT,
-                           transform=rio.Affine(grid["dx"], 0, grid["west"], 0, -grid["dy"], grid["north"]),
-                           dtype="float32", nodata=-32768) as vrt:
-                values = vrt.read(1)
-            # Zero in this WCS response marks uncovered cells. Never invent a neutral pH.
-            values[(values <= 0) | (values > (140 if name == "phh2o" else 10000))] = np.nan
-            total += weight * values
-    if np.isfinite(total).mean() < .70:
-        raise ValueError("Insufficient SoilGrids coverage")
-    # File stores pH x10 and carbon in dg/kg, as supplied by ISRIC.
-    return np.where(np.isfinite(total), np.rint(total / 30), -32768).astype("<i2")
 
 
 def local_flow(z, grid, cn, out):
@@ -105,107 +81,200 @@ def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, allow_nan=False, sort_keys=True), encoding="utf8")
 
 
-def assemble(src, cache, out):
-    grids = json.loads((src/"grids.json").read_text(encoding="utf8"))
-    g = grids["terrain"]
-    if abs(g["dx"]*3600-1) > 1e-8 or g["dy"] != g["dx"] or (src/"SYNTHETIC").exists():
-        raise ValueError("Expected real Ankara 1 arc-second terrain")
-    x, y = round((W-g["west"])/g["dx"]), round((g["north"]-N)/g["dy"])
-    west, north = g["west"] + x*g["dx"], g["north"] - y*g["dy"]
-    east, south = west + WIDTH*g["dx"], north - HEIGHT*g["dy"]
-    t = dict(west=west, north=north, cols=WIDTH, rows=HEIGHT, dx=g["dx"], dy=g["dy"])
-    result = {"terrain": t}
-    # Use only Copernicus fields. Skip both old soil fields at the binary reader.
-    fields = np.dtype([("z","<f4"),("s","<i2"),("a","<i2"),("unused","V4")])
-    raw = np.memmap(src/"terrain.bin", mode="r", dtype=fields, shape=(g["rows"], g["cols"]))
-    cut = raw[y:y+HEIGHT, x:x+WIDTH]
-    if cut.shape != (HEIGHT, WIDTH) or (cut["s"] < 0).any() or not np.isfinite(cut["z"]).all():
-        raise ValueError("Window must be entirely inside the input DEM")
-    terrain = np.empty(cut.shape, dtype=[("z","<f4"),("s","<i2"),("a","<i2"),("p","<i2"),("c","<i2")])
-    for field in ("z", "s", "a"):
-        terrain[field] = cut[field]
-    terrain["p"] = soil_mean("phh2o", cache, t)
-    terrain["c"] = soil_mean("soc", cache, t)
-    terrain.tofile(out/"terrain.bin")
-    with gzip.open(src/"worldcover2021.bin.gz", "rb") as f:
-        land = np.frombuffer(f.read(), dtype="u1").reshape(g["rows"], (g["cols"]+3)//4)
-    cols = x + np.arange(WIDTH)
-    mask = (land[y:y+HEIGHT, cols//4] >> (2*(cols%4)).astype("u1")) & 3
-    packed = np.bitwise_or.reduce(mask.reshape(HEIGHT,-1,4) << np.array([0,2,4,6], "u1"), axis=2)
-    (out/"worldcover2021.bin.gz").write_bytes(gzip.compress(packed.tobytes(), mtime=0))
-    for name, bands in (("climate",72),("runoff",1),("chemistry",3),("frost",1),("winter",1),("moisture",36)):
-        key = "frost" if name in ("winter","moisture") else name
-        src_grid = grids[key]
-        dx, dy = src_grid["dx"], src_grid["dy"]
-        x0 = math.floor((west-src_grid["west"])/dx)
-        x1 = math.ceil((east-src_grid["west"])/dx)
-        y0 = math.floor((src_grid["north"]-north)/dy)
-        y1 = math.ceil((src_grid["north"]-south)/dy)
-        if not (0 <= x0 < x1 <= src_grid["cols"] and 0 <= y0 < y1 <= src_grid["rows"]):
-            raise ValueError(key)
-        result[key] = dict(cols=x1-x0, rows=y1-y0, west=src_grid["west"]+x0*dx,
-                           north=src_grid["north"]-y0*dy, dx=dx, dy=dy)
-        path = src/(name+".bin")
-        if name == "frost":
-            values = np.memmap(path, mode="r", dtype="<i2", shape=(src_grid["rows"], src_grid["cols"],11323))[y0:y1,x0:x1]
-        else:
-            values = np.memmap(path, mode="r", dtype="<f4", shape=(bands,src_grid["rows"],src_grid["cols"]))[:,y0:y1,x0:x1]
-        values.tofile(out/path.name)
-        if key == "chemistry":
-            curve = values[2]
-    hyd = dict(west=west, north=north, dx=3*t["dx"], dy=3*t["dy"], cols=WIDTH//3, rows=HEIGHT//3)
-    result["hydro"] = hyd
-    c = result["chemistry"]
-    ix = np.floor((west+(np.arange(hyd["cols"])+.5)*hyd["dx"]-c["west"])/c["dx"]).astype(int)
-    iy = np.floor((c["north"]-north+(np.arange(hyd["rows"])+.5)*hyd["dy"])/c["dy"]).astype(int)
-    dem = terrain["z"].reshape(HEIGHT//3,3,WIDTH//3,3).mean(axis=(1,3), dtype="float64")
-    local_flow(dem, hyd, curve[np.ix_(iy,ix)], out)
-    write_json(out/"grids.json", result)
-    write_json(out/"region.json", dict(id="TR-06", name="Dağyaka ve çevresi", study_area=True,
-               center_lat=40.0776, center_lon=32.655701))
-    write_json(out/"boundary.json", [[[west,south],[east,south],[east,north],[west,north],[west,south]]])
-    return west, south, east, north
+def grid(tr, shape):
+    dx, a, west, b, y, north = tr
+    assert dx>0 and y<0 and a==b==0
+    return dict(west=west,north=north,dx=dx,dy=-y,rows=shape[0],cols=shape[1])
 
 
-def archive(path, folder, files):
-    with zipfile.ZipFile(path, "x") as z:
-        for name in sorted(files):
-            info = zipfile.ZipInfo(name)
-            z.writestr(info, (folder/name).read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
-    print(path, path.stat().st_size)
+def geometry(cache, work):
+    # This standalone database is never used to mask any archived layer.
+    items = json.loads((cache/"osm-223422.json").read_text(encoding="utf8"))["elements"]
+    rel = next(r for r in items if r["type"]=="relation" and r["id"]==223422)
+    assert rel["tags"]["ISO3166-2"]=="TR-06" and rel["version"]==175
+    assert not any(m["role"]=="inner" for m in rel["members"])
+    nodes = {q["id"]:[q["lon"],q["lat"]] for q in items if q["type"]=="node"}
+    ways = {q["id"]:q["nodes"] for q in items if q["type"]=="way"}
+    paths = [ways[m["ref"]] for m in rel["members"] if m["role"]=="outer"]
+    rings = []
+    while paths:
+        chain = paths.pop().copy()
+        while chain[-1]!=chain[0]:
+            i = next(i for i,p in enumerate(paths) if chain[-1] in (p[0],p[-1]))
+            p = paths.pop(i)
+            chain.extend(p[1:] if p[0]==chain[-1] else p[-2::-1])
+        rings.append([nodes[n] for n in chain])
+    for ring in rings:
+        assert all(W<x<W+STEP*WIDTH and N-STEP*HEIGHT<y<N for x,y in ring)
+    print("OSM geometry",len(rings),sum(map(len,rings)),"vertices",flush=True)
+    write_json(work/"boundary.json",rings)
+
+
+def soil(cache, name, target):
+    total = np.zeros((target["rows"],target["cols"]),dtype="float32")
+    for depth, weight in DEPTHS:
+        with rio.open(cache/f"{name}_{depth}cm_mean.tif") as src:
+            assert tuple(src.bounds)==(3407500,4300250,3680750,4540750) and src.res==(250,250)
+            tr=rio.Affine(target["dx"],0,target["west"],0,-target["dy"],target["north"])
+            with WarpedVRT(src,src_crs=SOIL_CRS,crs="EPSG:4326",width=target["cols"],height=target["rows"],
+                           transform=tr,dtype="float32",nodata=-32768) as vrt:
+                values=vrt.read(1)
+            values[(values<=0)|(values>=65535)] = np.nan
+            total += values * weight
+    assert np.isfinite(total).mean()>.65
+    return total/30
+
+
+def add(z,name,data):
+    z.writestr(zipfile.ZipInfo(name),data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=5)
+
+
+def archive(path):
+    z=zipfile.ZipFile(path,"w")
+    add(z,"CREDITS.md",(ROOT/"open-data/CREDITS.md").read_bytes())
+    return z
+
+
+def dem(cache, original):
+    # One extra pixel on each side for centred derivatives at tile and package edges.
+    with ExitStack() as stack:
+        sources=[]
+        for lat in range(38,41):
+            for lon in range(30,34):
+                name=f"Copernicus_DSM_COG_10_N{lat}_00_E{lon:03}_00_DEM.tif"
+                file=cache/name if (cache/name).exists() else original/name
+                sources.append(stack.enter_context(rio.open(file)))
+        a,tr=merge(sources,bounds=(W-STEP,N-(HEIGHT+1)*STEP,W+(WIDTH+1)*STEP,N+STEP),res=STEP,nodata=-9999)
+    assert a.shape==(1,HEIGHT+2,WIDTH+2) and abs(tr.c-W+STEP)<1e-9 and abs(tr.f-N-STEP)<1e-9
+    assert np.isfinite(a).all() and a.min()>0 and a.max()<4000
+    return a[0]
+
+
+def relief(args):
+    cache, work, dest = args.cache, args.work, args.dest
+    z=dem(cache,args.elevations)
+    ph=soil(cache,"phh2o",TERRAIN)
+    soc=soil(cache,"soc",TERRAIN)
+    assert np.nanmax(ph)<=140 and np.nanmax(soc)<=10000
+    for k in range(6):
+        start=k*(HEIGHT//6)
+        end=start+HEIGHT//6
+        with archive(dest/f"terrain-{k}.zip") as f:
+            # Lossless horizontal delta on the bit patterns, grouped by significance.
+            height=z[start:end+2,:].astype("<f4").view("<u4")
+            height[:,1:]=height[:,1:]-height[:,:-1]
+            add(f,"height.delta",height.view("u1").reshape(-1,4).T.tobytes())
+            for v,name in [(ph,"ph"),(soc,"soc")]:
+                part=v[start:end]
+                add(f,name+".i16",np.where(np.isfinite(part),np.rint(part),-32768).astype("<i2").tobytes())
+        print("Terrain stripe",k,(dest/f"terrain-{k}.zip").stat().st_size,flush=True)
+    del ph,soc
+    elevation=z[1:-1,1:-1].reshape(HEIGHT//3,3,WIDTH//3,3).mean(axis=(1,3),dtype="float64")
+    cn=np.load(cache/"GCN250_ARCII.npz")
+    g=grid(cn["transform"],cn["data"].shape)
+    ix=np.floor((W+(np.arange(WIDTH//3)+.5)*HYDRO["dx"]-g["west"])/g["dx"]).astype(int)
+    iy=np.floor((g["north"]-N+(np.arange(HEIGHT//3)+.5)*HYDRO["dy"])/g["dy"]).astype(int)
+    local_flow(elevation,HYDRO,cn["data"][np.ix_(iy,ix)],work)
+    write_json(work/"grids.json",{"terrain":TERRAIN})
+    worldcover.build(args.worldcover,work)
+    with archive(dest/"water.zip") as f:
+        for name in ("dir.bin","acc.bin","incoming.bin","worldcover2021.bin.gz"):
+            add(f,name,(work/name).read_bytes())
+
+
+def buildings(args):
+    folder=args.buildings
+    boxes=json.loads((folder/"index.json").read_text(encoding="utf8"))
+    assert all(re.fullmatch(r"[0-3]{9}_[0-9]{3}_[0-9]{3}", k) for k in boxes)
+    with archive(args.dest/"footprints.zip") as f:
+        add(f,"CDLA-Permissive-2.0.txt",(ROOT/"data/CDLA-Permissive-2.0.txt").read_bytes())
+        add(f,"index.json",json.dumps(boxes,sort_keys=True,allow_nan=False).encode())
+        for k in sorted(boxes):
+            add(f,k+".bin",(folder/(k+".bin")).read_bytes())
+    print("Microsoft",len(boxes),sum(v[4] for v in boxes.values()),flush=True)
+
+
+def climate(args):
+    work,cache=args.work,args.cache
+    geometry(cache,work)
+    spec=dict(terrain=TERRAIN,hydro=HYDRO,frost=dict(west=30.75,north=40.85,rows=23,cols=32,dx=.1,dy=.1))
+    with (work/"climate.bin").open("wb") as dst:
+        for v in ["tas","pr","pet","rsds","sfcWind","hurs"]:
+            for m in range(1,13):
+                file=np.load(cache/f"CHELSA_{v}_{m:02}_1981-2010_V.2.1.npz")
+                a=file["data"]
+                gr=grid(file["transform"],a.shape)
+                ref=spec.setdefault("climate",gr)
+                assert all(abs(ref[key]-gr[key])<1e-9 for key in gr)
+                a.astype("<f4").tofile(dst)
+    c=np.load(cache/"GCN250_ARCII.npz")
+    spec["chemistry"]=grid(c["transform"],c["data"].shape)
+    with (work/"chemistry.bin").open("wb") as dst:
+        for name,scale in [("nitrogen",100),("cec",10)]:
+            (soil(cache,name,spec["chemistry"])/scale).astype("<f4").tofile(dst)
+        c["data"].astype("<f4").tofile(dst)
+    flow=np.load(cache/"GCN250Runoff.npz")
+    spec["runoff"]=grid(flow["transform"],flow["data"].shape)
+    (flow["data"]*.001).astype("<f4").tofile(work/"runoff.bin")
+    for gr in spec.values():
+        assert gr["west"]<=W and gr["north"]>=N and gr["west"]+gr["dx"]*gr["cols"]>=W+WIDTH*STEP and gr["north"]-gr["dy"]*gr["rows"]<=N-HEIGHT*STEP,gr
+    write_json(work/"region.json",dict(id="TR-06",name="Ankara",open_ankara=True,center_lat=40.0776,center_lon=32.655701))
+    write_json(work/"province.json",spec)
+    with archive(args.dest/"ankara.zip") as f:
+        add(f,"grids.json",(work/"province.json").read_bytes())
+        for name in ["region.json","boundary.json","chemistry.bin","runoff.bin","climate.bin"]:
+            add(f,name,(work/name).read_bytes())
+
+
+def weather(args):
+    folder=args.cache/"era"
+    tz=ZoneInfo("Europe/Istanbul")
+    days=[]
+    winter=[]
+    prior=np.load(folder/"temperature_2m_1989.npz")["tail"]
+    for year in range(1990,2021):
+        year_data=np.load(folder/f"temperature_2m_{year}.npz")
+        daily=year_data["data"]
+        assert daily.shape==(365+calendar.isleap(year),23,32)
+        offset=int(dt.datetime(year,1,1,tzinfo=tz).utcoffset().total_seconds()/3600)
+        daily[0]=np.minimum(daily[0],prior[-offset:].min(axis=0))
+        prior=year_data["tail"]
+        days.append(daily)
+        if year>=1991:
+            winter.extend(a for d,a in enumerate(daily) if (dt.date(year,1,1)+dt.timedelta(days=d)).month in (12,1,2))
+    a=np.stack(winter).astype("float32")
+    a[a==-32768]=np.nan
+    cold=np.nanpercentile(a,2,axis=0)*.01
+    tmin=np.concatenate(days).transpose(1,2,0).astype("<i2")
+    if tmin.shape!=(23,32,11323) or not np.isfinite(cold).all():
+        raise ValueError("Incomplete daily temperature grid")
+    water=[]
+    for d in ["0_to_7cm","7_to_28cm","28_to_100cm"]:
+        years=[np.load(folder/f"soil_moisture_{d}_{year}.npz")["data"] for year in range(1991,2021)]
+        if any(a.shape!=(12,23,32) or np.nanmin(a)<0 or np.nanmax(a)>1 for a in years):
+            raise ValueError("Invalid soil moisture "+d)
+        water.append(np.mean(years,axis=0))
+    with archive(args.dest/"weather.zip") as f:
+        add(f,"winter.bin",cold.astype("<f4").tobytes())
+        add(f,"frost.bin",tmin.tobytes())
+        add(f,"moisture.bin",np.stack(water).astype("<f4").tobytes())
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("ankara", type=Path)
-    p.add_argument("cache", type=Path)
-    p.add_argument("out", type=Path)
-    args = p.parse_args()
-    args.cache.mkdir(parents=True, exist_ok=True)
-    args.out.mkdir(parents=True, exist_ok=True)
-    root = Path(__file__).resolve().parents[1]
-    with TemporaryDirectory() as tmp:
-        out = Path(tmp)
-        w,s,e,n = assemble(args.ankara, args.cache, out)
-        notice = (root/"NOTICE.md").read_text(encoding="utf8").split("## Dağyaka ve çevresi için dağıtılan veriler")
-        if len(notice)!=2:
-            raise ValueError("Missing data attribution")
-        (out/"CREDITS.md").write_bytes(("# Dağyaka · AgroHarita Community"+notice[1]).encode("utf8"))
-        archive(args.out/"dagyaka.zip", out, [f.name for f in out.iterdir()])
-        # Microsoft tiles that intersect the rectangle. Preserve complete footprints at the edges.
-        folder = args.ankara/"buildings"
-        boxes = json.loads((folder/"index.json").read_text(encoding="utf8"))
-        selected = {k:v for k,v in boxes.items() if v[0]<=e and v[2]>=w and v[1]<=n and v[3]>=s}
-        if not selected or not all(re.fullmatch(r"[0-3]{9}_[0-9]{3}_[0-9]{3}", k) for k in selected):
-            raise ValueError("Unexpected Microsoft tile inventory")
-        for k in selected:
-            (out/(k+".bin")).write_bytes((folder/(k+".bin")).read_bytes())
-        write_json(out/"index.json", selected)
-        print(len(selected), "building tiles,", sum(v[4] for v in selected.values()), "footprints")
-        licence = "CDLA-Permissive-2.0.txt"
-        (out/licence).write_bytes((root/"data"/licence).read_bytes())
-        archive(args.out/"buildings.zip", out, ["index.json","CREDITS.md",licence] + [k+".bin" for k in selected])
+    p=argparse.ArgumentParser(description=__doc__)
+    for name in ("cache","work","dest","elevations","worldcover","buildings"):
+        p.add_argument(name,type=Path)
+    p.add_argument("--stage",choices=("relief","climate","buildings","weather","manifest","all"),default="all")
+    args=p.parse_args()
+    args.dest.mkdir(exist_ok=True,parents=True)
+    args.work.mkdir(exist_ok=True,parents=True)
+    for fn in (climate,buildings,relief,weather):
+        if args.stage in ("all",fn.__name__):fn(args)
+    if args.stage in ("all","manifest"):
+        names=["ankara.zip","footprints.zip","water.zip","weather.zip"]+[f"terrain-{k}.zip" for k in range(6)]
+        lines=[hashlib.sha256((args.dest/name).read_bytes()).hexdigest()+"  "+name for name in sorted(names)]
+        (args.dest/"SHA256SUMS.txt").write_bytes(("\n".join(lines)+"\n").encode("ascii"))
 
 
-if __name__ == "__main__":
+if __name__=="__main__":
     main()

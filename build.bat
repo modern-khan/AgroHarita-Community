@@ -14,9 +14,9 @@ if errorlevel 1 exit /b 1
 copy /y "data\crops_tr.json" "bin\crops_tr.json" >nul || exit /b 1
 copy /y "docs\VERI_ERISIMI.md" "bin\VERI_ERISIMI.md" >nul || exit /b 1
 if /i "%~1"=="--ankara" exit /b 0
-"%CSC%" /nologo /codepage:65001 /platform:x64 /reference:System.IO.Compression.dll /out:bin\OpenData.exe tools\OpenData.cs
+"%CSC%" /nologo /codepage:65001 /platform:x64 /unsafe /optimize+ /reference:System.IO.Compression.dll /out:bin\OpenData.exe tools\OpenData.cs
 if errorlevel 1 exit /b 1
-bin\OpenData.exe open-data bin\open-data || exit /b 1
+bin\OpenData.exe open-data bin\ankara-data --cache || exit /b 1
 if /i "%~1"=="--open" exit /b 0
 "%CSC%" /nologo /codepage:65001 /platform:x64 /reference:System.Web.Extensions.dll /out:bin\MakeDemo.exe tools\MakeDemo.cs
 if errorlevel 1 exit /b 1

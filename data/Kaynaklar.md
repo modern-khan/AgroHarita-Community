@@ -1,6 +1,8 @@
 # Ankara kaynak veri kayıtları
 
-Bu notlar tam Ankara il paketinin kaynaklarını açıklar. Community ile gelen [Dağyaka kesitinde](../open-data/README.md) pH ve organik karbon ISRIC SoilGrids 2.0 kaynaklıdır. Akış Copernicus DEM üzerinden yerel D8 yöntemiyle hesaplanır. Kesitin sınırı dikdörtgendir. EOX görüntüsü yoktur. [Diğer katmanlara erişim](../docs/VERI_ERISIMI.md) · [Lisanslar](../NOTICE.md) · [Sentetik demo](../tools/MakeDemo.cs)
+Community sürümünde [Ankara il geneli](../open-data/README.md) için pH, karbon, azot ve CEC, ISRIC SoilGrids 2.0 verisinden gelir. Akış yönü ve birikim Copernicus DEM üzerinden yerel D8 yöntemiyle üretildi. İl sınırı [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. [Tüm açık katmanlar](../open-data/CREDITS.md) · [Erişim rehberi](../docs/VERI_ERISIMI.md) · [Sentetik demo](../tools/MakeDemo.cs)
+
+## Önceki harici il paketindeki kaynaklar
 
 Aşağıda özgün dosyalar ve birimleri listelenir. Ankara uygulaması yerel ikili kopyaları ve görüntü karolarını kullanır. Nicel azot hesabında SoilGrids kullanılır.
 

@@ -91,6 +91,7 @@ public partial class TerrainModel {
     public readonly Dictionary<string,WeatherGrid> grids;
     public readonly TerrainFile terrain;
     readonly double[][][] polygon;
+    readonly byte[] provinceMask;
     readonly byte[] land;
     readonly int landStride;
     readonly float[] chemistry,weather,normalRunoff,moisture,winter,incoming;
@@ -108,6 +109,7 @@ public partial class TerrainModel {
             center=new Centre{lon=package.center_lon,lat=package.center_lat}};
         polygon=DataPackage.Boundary(Data);
         if(!Contains(package.center_lat,package.center_lon))throw new InvalidDataException("Paket merkezi sınır poligonu dışında.");
+        if(package.open_ankara)provinceMask=BuildProvinceMask();
         crops=DataPackage.Catalogue(CatalogPath);
         cropColours=CropPalette.Create(crops);
         terrain=new TerrainFile(Path.Combine(Data,"terrain.bin"),g.Size);
@@ -160,7 +162,41 @@ public partial class TerrainModel {
         }
         return inside;
     }
-    public bool Inside(int i){return i>=0&&i<grids["terrain"].Size&&terrain[i].slope>=0;}
+    // Build an in-memory overlay. No source raster is clipped to the separate OSM database.
+    byte[] BuildProvinceMask(){
+        int w=region.width,h=region.height;
+        var rows=new List<double>[h];
+        for(int i=0;i<h;i++)rows[i]=new List<double>();
+        foreach(var ring in polygon){
+            var a=ring[ring.Length-1];
+            foreach(var b in ring){
+                if(a[1]!=b[1]){
+                    int top=Math.Max(0,(int)Math.Floor((region.bbox.north-Math.Max(a[1],b[1]))*3600)-1);
+                    int bottom=Math.Min(h-1,(int)Math.Ceiling((region.bbox.north-Math.Min(a[1],b[1]))*3600)+1);
+                    for(int y=top;y<=bottom;y++){
+                        double lat=Lat(y*w);
+                        if((a[1]>lat)!=(b[1]>lat))
+                            rows[y].Add((b[0]-a[0])*(lat-a[1])/(b[1]-a[1])+a[0]);
+                    }
+                }
+                a=b;
+            }
+        }
+        var mask=new byte[((long)w*h+7)/8];
+        for(int y=0;y<h;y++){
+            var xs=rows[y];xs.Sort();
+            if(xs.Count%2!=0)throw new InvalidDataException("İl sınırı kapalı bir alan oluşturmuyor.");
+            for(int i=0;i<xs.Count;i+=2){
+                int left=Math.Max(0,(int)Math.Ceiling((xs[i]-region.bbox.west)*3600));
+                int right=Math.Min(w,(int)Math.Ceiling((xs[i+1]-region.bbox.west)*3600));
+                for(int q=y*w+left,end=y*w+right;q<end;q++)mask[q>>3]|=(byte)(1<<(q&7));
+            }
+        }
+        return mask;
+    }
+    public bool Inside(int i){
+        return i>=0&&i<grids["terrain"].Size&&(provinceMask==null||(provinceMask[i>>3]&(1<<(i&7)))!=0)&&terrain[i].slope>=0;
+    }
     public LandType LandAt(int i){
         int x=i%region.width;
         return (LandType)((land[(i/region.width)*landStride+x/4]>>((x%4)*2))&3);
@@ -189,7 +225,8 @@ public partial class TerrainModel {
                 if(xx<0||xx>=region.width||yy<0||yy>=region.height)continue;
                 int donor=yy*region.width+xx;
                 if(LandAt(donor)!=LandType.Cropland)continue;
-                var d=terrain[donor];if(d.slope<0)continue;
+                if(!Inside(donor))continue;
+                var d=terrain[donor];
                 if(double.IsNaN(s.ph)&&d.ph>=0){s.ph=Scaled(d.ph);s.estimated|=SoilEstimate.Ph;}
                 if(double.IsNaN(s.carbon)&&d.soc>=0){s.carbon=Scaled(d.soc);s.estimated|=SoilEstimate.Carbon;}
                 if(!double.IsNaN(s.ph+s.carbon))break;

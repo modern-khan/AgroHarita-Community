@@ -243,6 +243,43 @@ class ProductResultsCheck {
             Console.WriteLine("Province "+m.package.id+" "+m.package.name+": 100 cropland cells, boundary and water balance.");
         }
     }
+    static void AnkaraCoverage(TerrainModel m){
+        var t=m.grids["terrain"];
+        Check(m.package.IsAnkara&&!TerrainModel.IsDemo&&t.rows==7704&&t.cols==11124,"province grid");
+        // District control points, in latitude / longitude order. Built-up centres need no crop score.
+        double[,] points={
+            {40.138,33.087},{39.956,32.859},{40.015,32.332},{39.554,33.123},{40.168,31.921},
+            {40.489,32.475},{39.903,32.858},{40.239,33.032},{39.921,33.230},{39.950,32.676},
+            {39.025,33.807},{39.791,32.805},{40.211,32.245},{39.433,32.497},{40.205,32.682},
+            {40.097,33.409},{39.980,32.861},{40.470,32.651},{39.929,32.924},{40.186,31.351},
+            {39.583,32.148},{40.039,32.900},{39.966,32.578},{38.940,33.539},{39.974,32.805}
+        };
+        for(int k=0;k<points.GetLength(0);k++){
+            int i=t.Cell(points[k,0],points[k,1]);
+            Check(m.Inside(i)&&m.Contains(points[k,0],points[k,1]),"district "+k);
+            Check(m.Elevation(i)>0&&m.Slope(i)>=0,"terrain "+k);
+            for(int month=0;month<12;month++){
+                for(int v=0;v<6;v++)Check(!double.IsNaN(m.WeatherAt(v,month,i)),"climate "+k);
+                for(int d=0;d<3;d++){
+                    double water=m.Moisture(i,d,month);
+                    Check(water>=0&&water<=1,"soil moisture "+k);
+                }
+            }
+            Check(m.FrostHits(i,null,-1,0)<=FrostHistory.Years,"frost "+k);
+        }
+        Check(!m.Inside(t.Cell(40.74,30.86))&&!m.Inside(t.Cell(38.71,31.05)),"adjacent provinces");
+        for(int y=0;y<t.rows;y+=199)for(int x=0;x<t.cols;x+=211){
+            int i=y*t.cols+x;
+            Check(m.Inside(i)==m.Contains(m.Lat(i),m.Lon(i)),"raster/vector agreement");
+        }
+        int focus=t.Cell(40.0776,32.655701);
+        Close(m.Elevation(focus),955.615,"DEM alignment",.001);
+        Close(m.Ph(focus),7.2,"SoilGrids pH");
+        Close(m.Carbon(focus),16.1,"SoilGrids SOC");
+        Check(m.Trace(focus).Length>0&&m.Incoming(focus)>=0,"D8 runoff");
+        Check(new BuildingSet(Path.Combine(TerrainModel.Data,"buildings","index.json")).HasRecords,"building index");
+        Console.WriteLine("Ankara open data: 25 district controls, 12 months, province mask, DEM, D8 and soil OK.");
+    }
     static void Run(){
         const int n=20000,seed=20261206;
         var m=new TerrainModel();var random=new Random(seed);
@@ -258,6 +295,7 @@ class ProductResultsCheck {
             Check(m.Trace(areaCentre).Length>0&&m.Incoming(areaCentre)>=0,"D8 runoff at Dagyaka");
         }
         if(!m.package.IsAnkara||m.package.study_area){RegionCheck(m);return;}
+        if(m.package.open_ankara)AnkaraCoverage(m);
         var seen=new HashSet<int>();var sample=new List<int>();
         var gh=new GreenhouseScenario(2,80);
         var colours=CropPalette.Create(m.crops);
@@ -278,9 +316,10 @@ class ProductResultsCheck {
             sample.Add(i);
         }
         byte[] ids=new byte[sample.Count*4];Buffer.BlockCopy(sample.ToArray(),0,ids,0,ids.Length);
-        Check(BitConverter.ToString(SHA256.Create().ComputeHash(ids)).Replace("-","")==
-            "59F7F74F8AC586071561318006F2A834F8480F5B3610CF0ED44C1F763EA6B722","sample differs from previous audit");
-        Console.WriteLine("Hücre listesi SHA256 "+BitConverter.ToString(SHA256.Create().ComputeHash(ids)).Replace("-",""));
+        string sampleHash=BitConverter.ToString(SHA256.Create().ComputeHash(ids)).Replace("-","");
+        Console.WriteLine("Hücre listesi SHA256 "+sampleHash);
+        Check(sampleHash==(m.package.open_ankara?"BC3ED9EF1C06111B3700BAEE1701EA3C6B490DCADB1CD8BFEF6B56BD3AD6215C":
+            "59F7F74F8AC586071561318006F2A834F8480F5B3610CF0ED44C1F763EA6B722"),"sample differs from previous audit");
         Console.WriteLine("Tohum {0}, tarla {1}, önceki kuralla puanlanan {2}. Toprak deposu 120 mm/m, ilk doluluk %50, 4 olay/ay.",seed,seen.Count,n);
         int tomato=Array.FindIndex(m.crops,c=>c.id=="tomato");
         int site=sample[0];

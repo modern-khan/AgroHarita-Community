@@ -117,6 +117,7 @@ public sealed partial class DesktopWindow {
         var credit=new Label{Dock=DockStyle.Bottom,AutoSize=false,Font=new Font(Font.FontFamily,8),ForeColor=Ink,BackColor=Pale,
             TextAlign=ContentAlignment.MiddleLeft,Padding=new Padding(5,0,0,0),
             Text=TerrainModel.IsDemo?"DEMO  •  Sentetik arazi ve iklim. Tarımsal kararlar için kullanmayın.":
+                model.package.open_ankara?"İl sınırı © OpenStreetMap contributors · ODbL 1.0 · openstreetmap.org/copyright   |   Diğer kaynaklar için Veriye erişim":
                 !imagery.Enabled?"Copernicus DEM · ISRIC SoilGrids · CHELSA · ERA5-Land · GCN250 · ESA WorldCover 2021  |  Ayrıntılar için Veriye erişim":
                 "EOxCloudless © EOX IT Services GmbH · cloudless.eox.at   |   Contains modified Copernicus Sentinel data 2024"};
         mapPanel.Controls.Add(credit);
@@ -181,14 +182,14 @@ public sealed partial class DesktopWindow {
     }
     void ShowSources(){
         if(TerrainModel.IsDemo){
-            MessageBox.Show(this,"Demo alanı, iklim, toprak, don serileri ve yer örtüsü bilgisayarda üretilmiştir. Koordinatlar yalnızca arayüzü denemek içindir. Dağyaka için AcikVeri.bat dosyasını açın.","Sentetik veri");
+            MessageBox.Show(this,"Demo alanı, iklim, toprak, don serileri ve yer örtüsü bilgisayarda üretilmiştir. Koordinatlar yalnızca arayüzü denemek içindir. Ankara il geneli için AcikVeri.bat dosyasını açın.","Sentetik veri");
             return;
         }
         string soil=LabPh.HasValue?string.Format("pH için girdiğiniz {0:F1} ölçümü kullanılıyor.",LabPh.Value):"pH için harita tahmini kullanılıyor.";
         MessageBox.Show(this,"Arazi • Copernicus DEM GLO-30, yaklaşık 30 m. Eğim ve bakı yükseklikten türetilir.\n\n"+
-            (model.package.study_area?"Toprak • ISRIC SoilGrids 2.0, pH, organik karbon, azot ve katyon değişim kapasitesi. 0–30 cm, 250 m. ":
+            (model.package.LocalD8?"Toprak • ISRIC SoilGrids 2.0, pH, organik karbon, azot ve katyon değişim kapasitesi. 0–30 cm, 250 m. ":
             "Toprak • OpenLandMap pH ve organik karbon, 0–30 cm, 2020–2022, 30 m. Azot ve katyon değişim kapasitesi SoilGrids 2.0, 0–30 cm, 250 m. ")+soil+"\n\n"+
-            (model.package.study_area?"Su • Copernicus DEM’den yerel D8 akışı, yaklaşık 90 m. Kesit dışından gelen su yok sayılır. Akış düzlük ve çukurlarda durabilir. ":
+            (model.package.LocalD8?"Su • Copernicus DEM’den yerel D8 akışı, yaklaşık 90 m. Veri alanı dışından gelen su bilinmiyor. Akış düzlük ve çukurlarda durabilir. ":
             "Su • HydroSHEDS akış yönü yaklaşık 90 m. ")+"GCN250 eğri numarası 250 m. Gelen su 35 mm örnek yağış içindir.\n\n"+
             "İklim • CHELSA 1981–2010 aylık normalleri, yaklaşık 1 km. Dış ortam donu ve toprak nemi ERA5-Land 1991–2020, yaklaşık 9 km.\n\n"+
             (imagery.Enabled?"Görüntü • EOX Sentinel-2, 2024, yaklaşık 10 m. ":"Uydu görüntüsü bu pakette bulunmuyor. ")+"Yakınlaştırma iklim ve toprak girdilerinin çözünürlüğünü artırmaz.\n\n"+

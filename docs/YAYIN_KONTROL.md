@@ -2,11 +2,11 @@
 
 ## Kapsam ve dosyalar
 
-Bu araştırma betasında uygulama, katalog, Dağyaka kesiti ve sentetik örnek dağıtılır. Bağımsız hasat doğrulaması tamamlanmadı. Sonuçlar yatırım, sulama veya rekolte kararı için tek başına kullanılamaz. [Dağıtım kararı](../NOTICE.md) gerçek Ankara çekirdeğini de kapsam dışında bırakıyor.
+Araştırma betası uygulama, katalog, Ankara açık verisi ve sentetik örnek içerir. [Dağıtım kaydı](../NOTICE.md) eski il paketini kapsam dışında bırakır. Bağımsız hasat doğrulaması tamamlanmadı.
 
 - [x] Community kaynak ağacı önceki geliştirme geçmişinden ayrıldı.
 - [x] Lisans AGPL-3.0-only olarak kaydedildi. Yazılım ve kaynak arşivi birlikte hazırlanıyor.
-- [x] Yalnız SHA-256 değerleri sabitlenmiş iki veri arşivi ve ilgili bildirimler eklendi. Tam il, EOX, HydroSHEDS, idari sınır ve özel parseller paketin dışındadır.
+- [x] On arşivin SHA-256 değerleri sabitlendi. İdari sınır ayrı bir ODbL veritabanıdır. Eski geoBoundaries geometrisi, EOX, HydroSHEDS, OpenLandMap ve özel parseller dahil edilmedi.
 - [ ] Kamuya açmadan önce ikon, görseller, katalog ve katkıların hak durumunu doğrulayın. Dış katkılarda [katkı politikasını](CLA_POLICY.md) izleyin.
 - [ ] Hedef sürümün [Windows x64](https://github.com/modern-khan/AgroHarita-Community/actions/workflows/windows.yml) çalışmasında üç işin de geçtiğini ve taslağın doğru commit’i gösterdiğini doğrulayın.
 - [ ] Windows 10/11 istemcilerinde farklı ekran ölçeklerini, salt okunur klasörü ve dosya seçicisindeki iptal işlemini elle deneyin.

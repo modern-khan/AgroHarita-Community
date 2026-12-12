@@ -242,7 +242,7 @@ public sealed partial class DesktopWindow : Form {
         update();
     }
     public DesktopWindow(TerrainModel m){
-        model=m;map.model=m;Text="AgroHarita "+model.package.name+" • "+ReleaseInfo.Version+(TerrainModel.IsDemo?TerrainModel.DemoLabel:model.package.study_area?" • Açık veri":" • İl geneli");Font=new Font("Segoe UI",10);BackColor=Color.White;ForeColor=Ink;
+        model=m;map.model=m;Text="AgroHarita "+model.package.name+" • "+ReleaseInfo.Version+(TerrainModel.IsDemo?TerrainModel.DemoLabel:model.package.open_ankara?" • İl geneli • Açık veri":model.package.study_area?" • Açık veri kesiti":" • İl geneli");Font=new Font("Segoe UI",10);BackColor=Color.White;ForeColor=Ink;
         var icon=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"assets","agroharita.ico");if(File.Exists(icon))Icon=new Icon(icon);
         Size=new Size(1300,840);MinimumSize=new Size(790,570);StartPosition=FormStartPosition.CenterScreen;AutoScaleMode=AutoScaleMode.Dpi;
         var body=new Panel{Dock=DockStyle.Fill};Controls.Add(body);
@@ -504,7 +504,7 @@ public sealed partial class DesktopWindow : Form {
             +"\nOrg. karbon   "+Number(soil.carbon,"F1")+" g/kg"
             +"\nCEC   "+Number(soil.cec,"F1")+" cmol(c)/kg"
             +"\n\n35 mm yağışta yüzey akışı\n"+Number(model.StormRunoff(soil.cn),"F1")+" mm (ortalama ön nem)"
-            +"\nÜstten gelen su   "+Number(model.Incoming(i),"N0")+" m³\n"+(model.package.study_area?"(D8 · yalnız kesit içi katkı)":"(90 m hücreye, il içi katkı)")
+            +"\nÜstten gelen su   "+Number(model.Incoming(i),"N0")+" m³\n"+(model.package.LocalD8?"(D8 · veri alanı içinden)":"(90 m hücreye, il içi katkı)")
             +(TerrainModel.IsDemo?"\nÖrnek akış   ":"\n2021 ort. akış   ")+Number(model.Runoff(i),"F3")+" mm/gün"
             +"\nIslaklık indisi   "+Number(model.Twi(i),"F1")
             +"\n\nToprak nemi • "+climateMonth.Text+(TerrainModel.IsDemo?"\nÖrnek değerler (m³/m³)":"\n1991–2020 ortalaması (m³/m³)")
@@ -582,7 +582,7 @@ static class Program {
             FormBorderStyle=FormBorderStyle.FixedDialog,MinimizeBox=false,MaximizeBox=false,BackColor=Color.White}){
             var list=new FlowLayoutPanel{AutoSize=true,FlowDirection=FlowDirection.TopDown,WrapContents=false,Padding=new Padding(20)};
             list.Controls.Add(new Label{AutoSize=true,Text="Çalışma alanı seçin",Font=new Font(form.Font.FontFamily,15,FontStyle.Bold)});
-            var open=new Button{Text="Dağyaka ve çevresi   ·   Açık veri   ·   63 × 60 km",DialogResult=DialogResult.OK,
+            var open=new Button{Text="Ankara il geneli   ·   25 ilçe   ·   Açık veri",DialogResult=DialogResult.OK,
                 BackColor=Color.FromArgb(12,100,84),ForeColor=Color.White,Enabled=File.Exists(Path.Combine(area,"region.json"))};
             var other=new Button{Text="Bilgisayarımdaki bir il paketini aç",DialogResult=DialogResult.Yes};
             var demo=new Button{Text="Sentetik demoyu dene",DialogResult=DialogResult.No};
@@ -633,8 +633,8 @@ static class Program {
             string path=Environment.GetEnvironmentVariable("AGROHARITA_DATA");
             bool noDefault=string.IsNullOrWhiteSpace(path)&&
                 !File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"demo-data","SYNTHETIC"));
-            if(args.Contains("--choose")){
-                var open=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"open-data");
+            var open=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"ankara-data");
+            if(args.Contains("--choose")||(args.Length==0&&string.IsNullOrWhiteSpace(path)&&Directory.Exists(open))){
                 var answer=ChooseData(open);
                 if(answer!=DialogResult.OK&&answer!=DialogResult.Yes&&answer!=DialogResult.No)return;
                 path=answer==DialogResult.OK?open:null;

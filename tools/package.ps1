@@ -30,7 +30,7 @@ try {
     Copy-Item -LiteralPath (Join-Path $root 'docs/START.txt') -Destination $bundle
     Copy-Item -LiteralPath (Join-Path $root 'docs/VERI_ERISIMI.md') -Destination $bundle
     Copy-Item -LiteralPath (Join-Path $root 'data/CDLA-Permissive-2.0.txt') -Destination $bundle
-    & (Join-Path $bin 'OpenData.exe') (Join-Path $root 'open-data') (Join-Path $bundle 'open-data')
+    & (Join-Path $bin 'OpenData.exe') (Join-Path $root 'open-data') (Join-Path $bundle 'ankara-data')
     if ($LASTEXITCODE -ne 0) { throw 'Open data verification failed.' }
     foreach ($name in 'PRIVACY.md','SECURITY.md','NOTICE.md','CHANGELOG.md','LICENSE','NOTICE') {
         Copy-Item -LiteralPath (Join-Path $root $name) -Destination $bundle
@@ -67,11 +67,15 @@ See LICENSE, NOTICE and NOTICE.md.
         ForEach-Object { "demo-data/$_.bin" }
     $required += 0..6 | ForEach-Object { "demo-data/uydu/$_/0_0.jpg" }
     $required += 'AcikVeri.bat','VERI_ERISIMI.md','CDLA-Permissive-2.0.txt'
-    foreach ($archive in 'dagyaka.zip','buildings.zip') {
-        $prefix = if ($archive -eq 'buildings.zip') { 'open-data/buildings/' } else { 'open-data/' }
+    $required += 'ankara-data/terrain.bin','ankara-data/CREDITS.md'
+    foreach ($archive in 'ankara.zip','footprints.zip','weather.zip','water.zip') {
+        $prefix = if ($archive -eq 'footprints.zip') { 'ankara-data/buildings/' } else { 'ankara-data/' }
         $approved = [IO.Compression.ZipFile]::OpenRead((Join-Path $root "open-data/$archive"))
         try {
-            foreach ($entry in $approved.Entries) { $required += $prefix + $entry.FullName }
+            foreach ($entry in $approved.Entries) {
+                if ($prefix -eq 'ankara-data/' -and $entry.FullName -eq 'CREDITS.md') { continue }
+                $required += $prefix + $entry.FullName
+            }
         } finally { $approved.Dispose() }
     }
     $files = Get-ChildItem -LiteralPath $extracted -File -Recurse -Force |
@@ -83,7 +87,7 @@ See LICENSE, NOTICE and NOTICE.md.
     Copy-Item -LiteralPath (Join-Path $bin 'ProductResultsCheck.exe') -Destination $tester
     & $tester --demo
     if ($LASTEXITCODE -ne 0) { throw 'The extracted Windows demo failed its regression tests.' }
-    $env:AGROHARITA_DATA = Join-Path $extracted 'open-data'
+    $env:AGROHARITA_DATA = Join-Path $extracted 'ankara-data'
     & $tester
     if ($LASTEXITCODE -ne 0) { throw 'Extracted open data failed its regression tests.' }
     Copy-Item -LiteralPath $tempZip -Destination $zip -Force

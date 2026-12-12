@@ -4,7 +4,7 @@
 
 ## Hazır veri paketi
 
-Dağyaka kesiti için `acikveri.bat` yeterlidir. [Veriye erişim](VERI_ERISIMI.md) ve [paket kaydı](../open-data/README.md) bu verileri açıklar. Tam il paketi ayrı hazırlanır. Elinizde yerel bir kurulum varsa veriyi kopyalamadan kullanabilirsiniz. PowerShell’de proje kökünde aşağıdaki komutları çalıştırın. Örnekteki yolu kendi veri dizininizle değiştirin.
+Ankara’nın 25 ilçesini kapsayan açık veri paketi için `acikveri.bat` yeterlidir. [Veriye erişim](VERI_ERISIMI.md) ve [paket kaydı](../open-data/README.md) katmanları açıklar. Aşağıdaki adımlar kendi harici il paketinizi açmak içindir.
 
 ```powershell
 $paket = (Resolve-Path "..\AgroHaritaAnkara\data").Path
@@ -25,7 +25,7 @@ Uygulama aşağıdaki dosyaları seçilen paketten okur. Kaynak koduyla gelen ü
 
 `ankara.bat` yalnızca gerçek veriyi açar. Komut satırında yol verilmemişse önce `AGROHARITA_DATA` değişkeni, ardından projenin `data\grids.json` dosyası kontrol edilir. İkisi de yoksa açılan klasör seçicisinde veri klasörünü seçin. Ana ızgaraların konumu, arazi hücre aralığı ve sabit boyutlu dosyaların uzunluğu açılışta denetlenir.
 
-`bin\AgroHaritaAnkara.exe` doğrudan çalıştırıldığında `AGROHARITA_DATA` ayarlıysa o klasörü açar. Değişken boşsa ve demo hazırsa `bin\demo-data` kullanılır. İkisi de yoksa klasör seçicisi açılır. `demo.bat` bu değişkeni yalnızca kendi oturumu için temizler. Gerçek paketi `bin\demo-data` içine koymayın.
+Windows paketindeki uygulamayı doğrudan açtığınızda bir veri kaynağı seçebilirsiniz. `AGROHARITA_DATA` ayarlıysa o klasör kullanılır. `AcikVeri.bat` her zaman birlikte gelen `ankara-data` klasörünü açar. `demo.bat` yalnız sentetik örneği başlatır. Harici veriyi bu klasörlerle karıştırmayın.
 
 Uydu klasörü yoksa görüntü seçeneği kapanır. Bir karo eksik veya bozuksa aynı yerin daha düşük çözünürlüklü karosu aranır. Bina dizini bulunamazsa 3B parselde sadece elle eklenen nesneler kullanılır. Uygulama bir klasördeki her karonun eksiksizliğini denetlemez.
 
@@ -73,7 +73,7 @@ Her adımın başarıyla tamamlandığını kontrol edin. `prepare.py` akış he
 ## Neyi doğruluyoruz?
 
 - `tools/source_check.py` 72 iklim katmanını, kimya ızgarasını, akış yönünü, yukarı havza birikimini, yüzey akışını, 100 adet 32 × 32 arazi penceresini, günlük don serilerini ve üç derinlikteki nem ortalamalarını kaynaklarla karşılaştırır. Hazır paketi yeniden üretmeden denetlemek için son argümana o paketin klasörünü verin.
-- `test.bat` sentetik veriyle her ürünü açık tarla ve serada, sulamalı ve sulamasız koşullarda çalıştırır. Dağyaka kesiti için 100 tarla hücresi sınanır. Tam Ankara paketi yolu verilirse sabit tohumla seçilen 20.000 tarla hücresini ve bilinen kontrol noktalarını da sınar.
+- `test.bat` demoyu ve Ankara açık verisini sınar. İl genelinde 25 kontrol noktası, 20.000 tarla hücresi, 3B parsel ve aylık senaryolar kullanılır. Harici bir il klasörü verildiğinde bu paket ayrıca sınanır.
 - Bu testler yazılım ve veri aktarımı hatalarını bulmaya yarar. Modelin hasat tahminlerini bağımsız gözlemlerle doğrulamaz.
 
 ## Paylaşım

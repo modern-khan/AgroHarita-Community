@@ -6,7 +6,8 @@ namespace AgroHarita {
 // One province per process. Old Ankara packages need no migration.
 public sealed class RegionPackages {
     public string id,name;
-    public bool study_area;
+    public bool study_area,open_ankara;
+    public bool LocalD8{get{return study_area||open_ankara;}}
     public double center_lat,center_lon;
     public bool IsAnkara{get{return id=="TR-06";}}
     public static RegionPackages Load(string folder,bool demo){
@@ -22,6 +23,8 @@ public sealed class RegionPackages {
             !int.TryParse(r.id.Substring(3),out code)||code<1||code>81||r.id!="TR-"+code.ToString("00")||
             string.IsNullOrWhiteSpace(r.name)||r.name.Length>80||!(r.center_lat>=35&&r.center_lat<=43&&r.center_lon>=25&&r.center_lon<=45))
             throw new InvalidDataException("region.json il kodu, adı veya merkezi geçersiz.");
+        if(r.open_ankara&&(!r.IsAnkara||r.study_area))
+            throw new InvalidDataException("Ankara açık veri paketi il koduyla uyuşmuyor.");
         return r;
     }
     public static void SelfTest(){
