@@ -110,8 +110,10 @@ class ProductResultsCheck {
         Check(all.Where(r=>r.period.score>=TerrainModel.RecommendationThreshold).Select(r=>r.crop)
             .SequenceEqual(eligible.Select(r=>r.crop)),"recommendation threshold");
         var dryCover=new GreenhouseScenario(2,80);
-        Check(m.RankedAt(site,-1,false,null,dryCover).Length==0,"no automatic recommendation");
-        Check(m.RankedAt(site,-1,false,null,dryCover,m.crops.Length,true).Length==m.crops.Length,"below threshold visible");
+        var greenhouseAll=m.RankedAt(site,-1,false,null,dryCover,m.crops.Length,true);
+        var greenhouseEligible=m.RankedAt(site,-1,false,null,dryCover,m.crops.Length);
+        Check(greenhouseAll.Length==m.crops.Length,"below threshold visible");
+        Check(greenhouseAll.Where(x=>x.period.score>=TerrainModel.RecommendationThreshold).Select(x=>x.crop).Take(6).SequenceEqual(greenhouseEligible.Select(x=>x.crop)),"greenhouse threshold");
         for(int month=0;month<12;month++){
             var scores=m.RankedAt(site,month,true,null,null,m.crops.Length,true);
             Check(scores.Length==Enumerable.Range(0,m.crops.Length).Count(k=>m.MonthScore(site,k,month,true,null).HasValue),
@@ -144,7 +146,29 @@ class ProductResultsCheck {
         var shade=m.WaterBudget(site,k,true,null,0,0,.5);
         Close(shade.demand/open.demand,ScientificScenarios.ShadedDemand(.5),"shade demand");
         Close(shade.Residual,0,"shade balance");
-        Close(ScientificScenarios.LightWaterYield(1000,1,1,.5),500,"shade yield");
+        var roof100=m.WaterBudget(site,k,true,new GreenhouseScenario(0,100));
+        var roof50=m.WaterBudget(site,k,true,new GreenhouseScenario(0,50));
+        Close(roof50.demand/roof100.demand,ScientificScenarios.ShadedDemand(.5),"greenhouse light demand");
+        Close(roof50.shortwave/roof100.shortwave,.5,"greenhouse shortwave");
+        Close(roof50.Residual,0,"greenhouse conservation");
+        Close(roof50.ET,1,"greenhouse irrigation");
+        var rng=new Random(13);double xy=0,xx=0,yy=0,xsum=0,ysum=0;int count=20000;
+        for(int n=0;n<count;n++){double x=2*rng.NextDouble()-1,y=ScientificScenarios.CorrelatedUniform(rng,x,-.6);
+            xy+=x*y;xx+=x*x;yy+=y*y;xsum+=x;ysum+=y;}
+        double rho=(xy-xsum*ysum/count)/Math.Sqrt((xx-xsum*xsum/count)*(yy-ysum*ysum/count));
+        Check(Math.Abs(rho+.6)<.04&&Math.Abs(ysum/count)<.03&&Math.Abs(yy/count-1.0/3)<.03,"copula correlation and marginal");
+        var cts=new CancellationTokenSource();cts.Cancel();bool cancelled=false;
+        try{m.Uncertainty(site,k,false,null,null,32,123,.2,20,.1,1,.1,.1,-.6,cts.Token);}catch(OperationCanceledException){cancelled=true;}
+        cts.Dispose();Check(cancelled,"uncertainty cancellation");
+        var ledger=new ValidationCoverage();ledger.Record(100,"valid");ledger.Record(400,"et");ledger.Record(200,"data");
+        Check(ledger.total==3&&ledger.accepted==1&&ledger.Excluded==2&&ledger.lowEt==1&&ledger.noData==1,"coverage ledger");
+        Close(ledger.excludedObservedSum/ledger.Excluded,300,"excluded mean");
+        Close(ScientificScenarios.LightWaterYield(1000,1,1,.5),500,"linear limit");
+        Close(ScientificScenarios.LightResponse(0,1.5),0,"dark");
+        Close(ScientificScenarios.LightResponse(1,1.5),1,"full light");
+        Check(ScientificScenarios.LightResponse(.5,2.5)>ScientificScenarios.LightResponse(.5,.75)&&
+            ScientificScenarios.LightResponse(.7,1.5)>ScientificScenarios.LightResponse(.5,1.5),"light saturation and monotonicity");
+        Close(ScientificScenarios.LightWaterYield(1000,.8,1,.5,1.5),800*ScientificScenarios.LightResponse(.5,1.5),"nonlinear light and water");
         var u=m.Uncertainty(site,k,false,null,null,32,123,.2,20,.1,1,.1,.1);
         var v=m.Uncertainty(site,k,false,null,null,32,123,.2,20,.1,1,.1,.1);
         Close(u.median,v.median,"seed repeatability");Check(u.low<=u.median&&u.median<=u.high,"quantiles");
@@ -162,6 +186,23 @@ class ProductResultsCheck {
             Close(budget.ET,1,"daily full irrigation");Close(budget.Residual,0,"daily conservation");
             Check(r.score>=0&&r.score<=100,"daily score");
             Close(budget.precip,m.Length(k),"daily forcing rain");
+            var old=m.waterSettings;var plant=m.crops[k];var oldBase=plant.gdd_base_c;var oldTarget=plant.gdd_target;
+            try{
+                if(CropPhenology.Supports(plant)){
+                    plant.gdd_base_c=0;plant.gdd_target=50;
+                    m.waterSettings=new WaterSettings(old.awc,old.initial,old.storms,true);
+                    var early=m.WeatherSeason(site,k,true,null,null,weather,2024,out budget);
+                    Check(budget.seasonDays==4&&budget.completion==1&&early.completion==1,"observed early maturity");
+                    Close(budget.precip,4,"early season precipitation");Close(budget.Residual,0,"early season conservation");
+                    plant.gdd_target=10000;
+                    var late=m.WeatherSeason(site,k,true,null,null,weather,2024,out budget);
+                    Check(budget.seasonDays==m.Length(k)&&late.completion<1,"observed incomplete maturity");
+                    Check(late.score<=100*late.completion+1e-4,"completion caps score");
+                    m.SetMaximum(site,k,null,null,500);
+                    Check(double.IsNaN(m.KgDa(site,k,null,null,late)),"no yield for incomplete maturity");
+                    m.SetMaximum(site,k,null,null,0);Close(budget.Residual,0,"incomplete season conservation");
+                }
+            }finally{plant.gdd_base_c=oldBase;plant.gdd_target=oldTarget;m.waterSettings=old;}
             File.WriteAllText(path,"timestamp,temp_c,rain_mm,et0_mm\n2024-01-01T00:00,15,1,0.1\n");
             Reject(()=>SeasonWeather.Load(path),"24");
             using(var writer=new StreamWriter(path)){
@@ -185,10 +226,36 @@ class ProductResultsCheck {
         Close(b.Residual,0,"dynamic irrigated balance",1e-7);
         Close(b.ET,1,"dynamic full irrigation");
         Check(b.actual<=b.demand+1e-8,"ET bounded");
+        var g100=m.GrowthSeason(site,0,true,null,new GreenhouseScenario(0,100),opt);
+        var g50=m.GrowthSeason(site,0,true,null,new GreenhouseScenario(0,50),opt);
+        Close(g50.demand/g100.demand,ScientificScenarios.ShadedDemand(.5),"growth greenhouse ET");
+        Close(g50.Residual,0,"growth greenhouse conservation");
         var cold=new GrowthOptions(60,1200,.2,4,soil);
         var c=m.GrowthSeason(site,0,false,null,null,cold);
         Close(c.progress,0,"no growing degrees");
         Close(c.finalDepth,c.initialDepth,"no root growth without heat");
+        var old=m.waterSettings;
+        try{
+            var profile=CropPhenology.ForCrop(m.crops[0]);
+            Close(profile.Depth(0),m.crops[0].root_depth_m*profile.initialFraction,"main starting root");
+            Close(profile.Depth(profile.target),m.crops[0].root_depth_m,"main mature root");
+            var legacy=m.WaterBudget(site,0,true);
+            m.waterSettings=new WaterSettings(old.awc,old.initial,old.storms,true);
+            var dyn=m.WaterBudget(site,0,true);
+            Close(dyn.Residual,0,"main dynamic conservation",1e-7);
+            Close(dyn.ET,1,"main dynamic full irrigation");
+            Check(dyn.seasonDays>0&&dyn.seasonDays<=m.Length(0)&&dyn.completion>=0&&dyn.completion<=1&&dyn.rootEntry>=0,"main phenology");
+            var r=m.Evaluate(site,0,true,null);Close(r.completion,dyn.completion,"score and budget completion",1e-6);
+            var ranked=m.RankedAt(site,-1,true,null,null,m.crops.Length,true);
+            Close(ranked.Single(x=>x.crop==0).period.score,r.score,"map group and point dynamic parity");
+            var monthly=m.RankedAt(site,0,true,null,null,m.crops.Length,true);
+            foreach(var item in monthly)Close(item.period.score,m.MonthScore(site,item.crop,0,true,null).Value,"monthly parity");
+            int tree=Array.FindIndex(m.crops,x=>x.season_type.StartsWith("perennial_"));
+            if(tree>=0){var treeDyn=m.WaterBudget(site,tree,true);m.waterSettings=old;
+                Close(treeDyn.demand,m.WaterBudget(site,tree,true).demand,"perennial legacy fallback");
+                m.waterSettings=new WaterSettings(old.awc,old.initial,old.storms,true);}
+            m.waterSettings=old;Close(legacy.demand,m.WaterBudget(site,0,true).demand,"legacy mode unchanged");
+        }finally{m.waterSettings=old;}
         Console.WriteLine("Dynamic phenology and hydraulic soil: OK");
     }
     static void Demo(){
@@ -202,6 +269,7 @@ class ProductResultsCheck {
             GrowthChecks(m,site);
             SpectralSeries.SelfTest();
             RegionPackages.SelfTest();
+            PackageManager.SelfTest();
             Check(m.Available(site,null)&&!m.Available(-1,null),"extent");
             Check(!m.Available(60*m.region.width+135,null),"buildings");
             Check(!m.Available(173,null),"water");
@@ -323,6 +391,20 @@ class ProductResultsCheck {
         Console.WriteLine("Tohum {0}, tarla {1}, önceki kuralla puanlanan {2}. Toprak deposu 120 mm/m, ilk doluluk %50, 4 olay/ay.",seed,seen.Count,n);
         int tomato=Array.FindIndex(m.crops,c=>c.id=="tomato");
         int site=sample[0];
+        if(m.package.open_ankara){
+            var previous=m.waterSettings;
+            try{
+                m.waterSettings=new WaterSettings(previous.awc,previous.initial,previous.storms,true);
+                foreach(int cell in sample.Take(8)){
+                    var budget=m.WaterBudget(cell,0,true);
+                    Close(budget.Residual,0,"open Ankara dynamic water balance",1e-6);
+                    Check(budget.completion>=0&&budget.completion<=1&&budget.seasonDays>0&&budget.seasonDays<=m.Length(0),"open Ankara dynamic season");
+                    var point=m.Evaluate(cell,0,true,null);
+                    Close(point.completion,budget.completion,"open Ankara dynamic point parity",1e-6);
+                }
+                Console.WriteLine("Ankara open data: dynamic phenology spot checks OK.");
+            }finally{m.waterSettings=previous;}
+        }
         Close(TerrainModel.Response(.8,.96),.808,"Ankara maize coefficient");
         Close(TerrainModel.Response(.8,1.25),.75,"FAO maize coefficient");
         Budget trial;

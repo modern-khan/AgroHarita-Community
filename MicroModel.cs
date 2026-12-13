@@ -246,6 +246,7 @@ public static class MicroModel {
         }
         return intake;
     }
+    public const int BudgetCacheLimit=4096;
     public static ParcelResult Run(TerrainModel m,BuildingSet buildings,ParcelScene s,CancellationToken token){
         s.Validate(m);var r=new ParcelResult{w=s.width,h=s.depth,solids=buildings.Solids(s)};
         int n=r.w*r.h,k=Array.FindIndex(m.crops,c=>c.id==s.crop);r.blocked=new bool[n];r.root=new double[n];r.et=new double[n];r.kgDa=new double[n];
@@ -275,6 +276,7 @@ public static class MicroModel {
         r.water=Storm(s,z,r.blocked,entry,out r.retained,out r.exported,out r.unresolved);r.infiltrated=r.water.Sum();
         int day=(m.Length(k)-1)/2;r.eventDay=day+1;
         var budgets=new Dictionary<Tuple<int,double,int>,Budget>();
+        var order=new Queue<Tuple<int,double,int>>();
         var settings=m.waterSettings;
         for(int i=0;i<n;i++){
             if(i%r.w==0)token.ThrowIfCancellationRequested();
@@ -285,12 +287,13 @@ public static class MicroModel {
             var key=Tuple.Create(cells[i],r.water[i],lightBin);Budget b;
             if(!budgets.TryGetValue(key,out b)){
                 b=m.ParcelWaterBudget(cells[i],k,s.irrigated,day,r.water[i],light,cells[i]==point?s.ph:null,settings);
-                budgets.Add(key,b);
+                if(budgets.Count>=BudgetCacheLimit)budgets.Remove(order.Dequeue());
+                budgets.Add(key,b);order.Enqueue(key);
             }
-            r.planted++;r.capacity=b.capacity;r.root[i]=b.eventAfter;r.et[i]=b.ET;
+            r.planted++;r.capacity=Math.Max(r.capacity,b.eventApplied?b.eventCapacity:0);r.root[i]=b.eventAfter;r.et[i]=b.ET;
             var ym=maxima[cells[i]];
-            r.kgDa[i]=ym>0&&b.ET>=.5?
-                ScientificScenarios.LightWaterYield(ym,b.ET,m.crops[k].ky_seasonal,light):double.NaN;
+            r.kgDa[i]=ym>0&&b.completion>=1&&b.ET>=.5?
+                ScientificScenarios.LightWaterYield(ym,b.ET,m.crops[k].ky_seasonal,light,ScientificScenarios.LightSaturation(m.crops[k])):double.NaN;
         }
         return r;
     }

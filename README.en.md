@@ -1,4 +1,6 @@
-# AgroHarita Community · v0.9.0-beta.1
+# AgroHarita Community · v0.9.0-beta.2 (release candidate)
+
+> Until beta.2 is published, the direct downloads below refer to the published beta.1; check [Releases](https://github.com/modern-khan/AgroHarita-Community/releases) for the matching version.
 
 [Türkçe](README.md) · **English** · [Windows download](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/AgroHaritaAnkara-Windows-x64.zip) · [User guide in Turkish](Kullanim.md) · [Data sources](data/Kaynaklar.md)
 
@@ -72,3 +74,7 @@ The [Windows workflow](.github/workflows/windows.yml) runs on pushes and pull re
 ## Release candidate
 
 The Community edition includes coupled plot light/water scenarios, validation CSV, Monte Carlo, secondary crop ranking, weather CSV, GDD/root growth, hydraulic soil, Sentinel-2 indices and province-specific data package support. These are experimental; real provinces and Sentinel scenes have not been independently validated. [Release notes](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Rights and data terms](NOTICE.md) · [Release checklist](docs/YAYIN_KONTROL.md). Community is AGPL-3.0-only; download matching corresponding source (AgroHarita-Source.zip) without charge from the release. See [licensing strategy](docs/LICENSING.md). Download only authorised builds; the legacy EOX and HydroSHEDS pack is separate.
+
+## Beta.2 changes
+
+The bundled Ankara open data and AcikVeri.bat launcher are retained. Optional annual-crop dynamic GDD/root/Kc in the main map, nonlinear microplot light response, greenhouse ET transmission, cancellable rainfall–PET correlated Monte Carlo, per-crop conditional error and coverage, and a bounded microplot cache are included. Fixed-calendar mode remains the default and is retained for perennials. Incomplete thermal maturity suppresses absolute yield. Open **Su, kg/da ve hassas dönemde don → Sezon ve referans → Dinamik GDD / kök / Kc → Ayarları uygula** to switch modes. The **Veri paketleri** manager supports external local folders or a rights-reviewed core ZIP with a trusted SHA-256 digest; bundled Ankara needs no separate download. Pin a point and use **Analiz CSV dışa aktar** for seasonal data. All coefficients are uncalibrated scenarios. Commercial tools are not distributed. See [scientific methods](docs/BILIMSEL_GELISTIRME.md) and the [user guide](Kullanim.md).

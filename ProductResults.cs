@@ -69,7 +69,7 @@ public sealed partial class DesktopWindow {
         compare=ButtonFor("Tüm ürünleri karşılaştır",OpenComparison);compare.ForeColor=Teal;
         balanceButton=ButtonFor("Su, kg/da ve hassas dönemde don",OpenBalance);
         nearField=ButtonFor("Yakındaki tarlayı göster",FindField);
-        side.Controls.AddRange(new Control[]{context,frostInfo,pointHeadline,info,pointNote,balanceButton,nearField,rankTitle,pointGrid,tieInfo,compare});
+        side.Controls.AddRange(new Control[]{context,frostInfo,pointHeadline,info,pointNote,balanceButton,nearField,rankTitle,pointGrid,tieInfo,compare,ButtonFor("Analiz CSV dışa aktar",ExportEconomicInputs)});
         RankColumns(pointGrid,false);
         pointGrid.Width=368;pointGrid.Visible=false;
         pointGrid.CellDoubleClick+=(o,e)=>ChooseCrop(e.RowIndex);
@@ -212,6 +212,32 @@ public sealed partial class DesktopWindow {
         if(detailed){Column(grid,"Hasat türü",95,null);Column(grid,"ET %",56,"N0");}
         grid.Columns[2].ToolTipText="Uygunluk puanı (0–100)";
         grid.Columns[4].ToolTipText="Isı, su, pH ve eğim içindeki en düşük uygunluk";
+    }
+    // Neutral interoperability format: no commercial pricing or report logic in Community.
+    void ExportEconomicInputs(){
+        int i=map.pinned;
+        if(i<0||renderRequest!=null){MessageBox.Show(this,"Önce bir arazi noktası sabitleyin ve hesaplamanın bitmesini bekleyin.");return;}
+        double? measured=lab.Checked&&labCell==i?(double?)ph.Value:null;
+        var rows=model.RankedAt(i,-1,irrigation.Checked,measured,cover,model.crops.Length,true);
+        if(rows.Length==0){MessageBox.Show(this,"Bu noktada sezon sonucu yok.");return;}
+        using(var d=new SaveFileDialog{Filter="CSV (*.csv)|*.csv",FileName="agroharita-season.csv"}){
+            if(d.ShowDialog(this)!=DialogResult.OK)return;
+            try{
+                using(var w=new System.IO.StreamWriter(d.FileName,false,new System.Text.UTF8Encoding(true))){
+                    w.WriteLine("crop_id,latitude,longitude,scenario,irrigated,score,et_ratio,yield_kg_da,data_kind");
+                    var c=System.Globalization.CultureInfo.InvariantCulture;
+                    foreach(var row in rows){
+                        double y=row.seasonKgDa;
+                        if(!System.Text.RegularExpressions.Regex.IsMatch(model.crops[row.crop].id,@"\A[A-Za-z0-9_-]{1,80}\z"))throw new System.IO.InvalidDataException("CSV için ürün kimliği güvenli değil.");
+                        w.WriteLine(string.Format(c,"{0},{1:R},{2:R},{3},{4},{5:R},{6:R},{7},{8}",
+                            model.crops[row.crop].id,model.Lat(i),model.Lon(i),cover==null?"field":"greenhouse",
+                            irrigation.Checked?1:0,row.period.score,row.period.et,
+                            double.IsNaN(y)?"":y.ToString("R",c),TerrainModel.IsDemo?"synthetic":"real_geodata"));
+                    }
+                }
+                MessageBox.Show(this,"Sezon verileri kaydedildi. Verim boşsa bağımsız bir varsayım girilmelidir; bu dosya saha doğrulaması değildir.");
+            }catch(Exception ex){MessageBox.Show(this,ex.Message,"CSV");}
+        }
     }
     void PopulateRanking(DataGridView grid,RankedCrop[] ranked,int size){
         if(grid.RowCount!=size)grid.RowCount=size;

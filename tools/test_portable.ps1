@@ -16,7 +16,7 @@ $folder = Join-Path $dest 'AgroHaritaAnkara'
 $exe = Join-Path $folder 'AgroHaritaAnkara.exe'
 $source = Get-Content -Raw -LiteralPath (Join-Path $folder 'SOURCE.txt')
 if (!$source.Contains("Corresponding source commit: $Revision")) { throw 'Wrong source revision' }
-if ((Get-Item -LiteralPath $exe).VersionInfo.ProductVersion -ne '0.9.0-beta.1') { throw 'Wrong version' }
+if ((Get-Item -LiteralPath $exe).VersionInfo.ProductVersion -ne '0.9.0-beta.2') { throw 'Wrong version' }
 if (!(Test-Path -LiteralPath (Join-Path $folder 'demo-data/SYNTHETIC'))) { throw 'Missing synthetic marker' }
 if (Test-Path -LiteralPath (Join-Path $folder 'data')) { throw 'Unexpected data folder' }
 
@@ -54,8 +54,8 @@ function Test-PortableLauncher {
 }
 
 # No machine-local data, developer environment variables or existing installation needed.
-Test-PortableLauncher 'Baslat.bat' 'AgroHarita v0.9.0-beta.1' ''
-Test-PortableLauncher 'Demo.bat' 'AgroHarita Ankara*v0.9.0-beta.1*DEMO*' (Join-Path $dest 'missing')
-Test-PortableLauncher 'AcikVeri.bat' 'AgroHarita Ankara*v0.9.0-beta.1*İl geneli*Açık veri*' (Join-Path $folder 'demo-data')
+Test-PortableLauncher 'Baslat.bat' 'AgroHarita v0.9.0-beta.2' ''
+Test-PortableLauncher 'Demo.bat' 'AgroHarita Ankara*v0.9.0-beta.2*DEMO*' (Join-Path $dest 'missing')
+Test-PortableLauncher 'AcikVeri.bat' 'AgroHarita Ankara*v0.9.0-beta.2*İl geneli*Açık veri*' (Join-Path $folder 'demo-data')
 Test-PortableLauncher 'Ankara.bat' 'AgroHarita Ankara açılamadı' (Join-Path $folder 'demo-data')
 Write-Host 'PASS: source identity, version, Turkish path, chooser, full Ankara, demo and rejection of synthetic provincial data.'

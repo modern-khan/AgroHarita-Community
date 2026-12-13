@@ -1,17 +1,7 @@
-# AgroHarita Community v0.9.0-beta.1 · Araştırma betası
+# AgroHarita Community v0.9.0-beta.2 · Araştırma betası
 
-[Windows x64 · yaklaşık 736 MB](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/AgroHaritaAnkara-Windows-x64.zip) · [SHA256SUMS.txt](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/SHA256SUMS.txt) · [Kaynak kodu](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/AgroHarita-Source.zip)
+Windows 10/11 x64 ve .NET Framework 4.8. Aynı sürümün Windows ZIP, kaynak ZIP ve SHA256SUMS.txt dosyalarını [Releases](https://github.com/modern-khan/AgroHarita-Community/releases) sayfasından birlikte indirin. [Doğrulama](https://github.com/modern-khan/AgroHarita-Community/blob/main/docs/INDIRME.md) sonrası arşivi yazılabilir klasöre çıkarıp AcikVeri.bat ile Ankara il genelini açın. Baslat.bat diğer seçenekleri sunar. Kod imzası yoktur.
 
-Ankara’nın 25 ilçesinde 37 ürünü karşılaştırın. Kuru tarım, sulama ve sera seçeneklerinin sonuçlarını aynı noktada inceleyin. Toprak, arazi, iklim, don, nem, örtü, bina ve yüzey akışı katmanları çevrimdışı çalışır.
+Ankara'nın 25 ilçesi ve 37 ürün, mevcut açık veri arşivleri ve veri atıfları korunur. Beta.1 üzerine isteğe bağlı GDD/kök/Kc, bitki grubuna göre doğrusal olmayan ışık tepkisi, sera ışık geçirgenliği ile ET bağlantısı, korelasyonlu/iptal edilebilir Monte Carlo, koşullu saha hataları ve kapsama, sınırlı mikroparsel önbelleği, harici paket yöneticisi ve sezon CSV dışa aktarımı eklenir. Çok yıllıklarda sabit model korunur. Dinamik modda tamamlanmayan termal hedefte kg/da gösterilmez. Tüm yeni katsayılar deneysel; bağımsız saha doğrulaması yoktur.
 
-### Kurulum
-
-1. Windows 10 veya 11 x64 ve .NET Framework 4.8 gereklidir. ZIP dosyasını ve SHA256SUMS.txt dosyasını indirin. [Bütünlük kontrolünü yapın](https://github.com/modern-khan/AgroHarita-Community/blob/v0.9.0-beta.1/docs/INDIRME.md). Beta sürümünde dijital kod imzası yoktur.
-2. Arşivin tamamını yazılabilir bir klasöre çıkarın. Ankara haritası için **AcikVeri.bat** dosyasını açın.
-3. Haritada bir tarla seçin veya koordinat girin. Demo ve harici paket seçeneklerine **Baslat.bat** ile ulaşabilirsiniz.
-
-### Kapsam ve lisans
-
-Ürün puanları ön değerlendirme içindir. Bağımsız saha doğrulaması yapılmadı. Yatırım, sulama veya rekolte kararları için sonuçları yerel ölçümlerle kontrol edin.
-
-Community kodu [AGPL-3.0-only](https://github.com/modern-khan/AgroHarita-Community/blob/v0.9.0-beta.1/LICENSE) kapsamındadır. Eşleşen kaynak kodu AgroHarita-Source.zip dosyasındadır. İl sınırı [© OpenStreetMap contributors, ODbL 1.0](https://www.openstreetmap.org/copyright). Diğer katmanlar kendi koşullarına tabidir. [Veri kullanım koşulları](https://github.com/modern-khan/AgroHarita-Community/blob/v0.9.0-beta.1/NOTICE.md) · [Diğer verilere erişim](https://github.com/modern-khan/AgroHarita-Community/blob/v0.9.0-beta.1/docs/VERI_ERISIMI.md)
+Community AGPL-3.0-only. Eşleşen kaynak ZIP aynı release'tedir. Ticari prototip dağıtıma dahil değildir. Ankara sınırı © OpenStreetMap contributors, ODbL 1.0; diğer veri kaynakları kendi koşullarındadır. [Atıflar ve haklar](https://github.com/modern-khan/AgroHarita-Community/blob/main/NOTICE.md). Tek başına yatırım, sulama veya hasat kararına temel oluşturmaz. Bu aday test ve sahip onayı olmadan yayımlanmaz; beta.1 dosyaları değiştirilmez.

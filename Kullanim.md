@@ -2,6 +2,18 @@
 
 İlk kurulum için [başlangıç kılavuzunu](README.md) izleyin. **acikveri.bat** [Ankara’nın 25 ilçesini](docs/VERI_ERISIMI.md), **demo.bat** sentetik örneği, **ankara.bat** harici bir paketi açar. Aşağıdaki koordinatlar, çözünürlükler ve kaynaklar tam Ankara paketine aittir. Demoda yalnızca küçük bir örnek alan vardır.
 
+## Veri paketi yöneticisi
+
+Community dağıtımındaki Ankara açık verisi AcikVeri.bat ile doğrudan açılır. Başka bir il veya harici paket için:
+
+1. **Baslat.bat** dosyasını çalıştırıp Bilgisayarımdaki bir il paketini aç seçeneğini seçin veya açık uygulamada **Veri paketleri** düğmesine basın.
+2. Klasör kullanacaksanız **Yerel klasör aç** ile `grids.json` ve `terrain.bin` dahil gerekli dosyaları içeren klasörü seçin.
+3. ZIP kullanacaksanız yayıncının güvenilir bir kaynaktan sağladığı 64 karakterlik SHA-256 değerini **ZIP SHA-256** alanına girin. **ZIP içe aktar** ile arşivi seçin.
+4. Uygulama arşivin ve manifestteki dosyaların özetlerini/boyutlarını, dosya adlarını ve temel paket yapısını denetler. Başarıyla doğrulanan paket `%LOCALAPPDATA%\AgroHarita\packages` altında ayrı klasöre kurulur; önceki paket değiştirilmez. İçe aktarım sırasında **Kapat / iptal** ile işlemi iptal edebilirsiniz.
+5. Kurulu paketi listeden seçip **Seçili paketi aç** düğmesine basın. İl değişiminde yeni uygulama süreci açılır. Önce kaydedilmemiş parsel çalışmalarınızı saklayın.
+
+SHA-256 dosya bütünlüğünü gösterir; veri lisansını, yayıncı kimliğini veya bilimsel doğruluğu tek başına ispatlamaz. Otomatik internetten indirme ve imzalı paket kataloğu henüz yoktur. Gerçek verinin hazırlanması için [veri kılavuzu](docs/VERI.md) ve [çekirdek paket akışı](docs/COMMUNITY_RELEASE.md).
+
 ## Konum ve dönem seçme
 
 Harita Ankara ilinin tamamıyla açılır. Enlem ve boylamı ondalık derece olarak girip **Konuma git** düğmesine veya Enter tuşuna basın. Nokta ve virgül kabul edilir. **Dağyaka** referans noktasını seçer. **Tüm Ankara** il görünümüne döner. Dar pencerelerde araçları **Konum**, **Yetiştirme** ve **Katmanlar** düğmeleriyle açıp kapatabilirsiniz.
@@ -41,14 +53,28 @@ Puan, sıcaklık, pH, eğim ve su bileşenlerinin en düşüğünün 100 katıd�
 
 Bir noktayı ve ürünü seçip **Su, kg/da ve hassas dönemde don** düğmesini açın. **Sezon ve referans** sayfasında toprak ve yağış varsayımlarını değiştirebilirsiniz. **Ayarları uygula** ile etkinleştirin. Su varsayımları o oturumdaki bütün haritayı etkiler.
 
-1. Kök deposu (mm), bir metre toprakta tarla kapasitesi ile solma noktası arasındaki kullanılabilir su (mm/m) ve etkin kök derinliği (m) çarpımıdır. Başlangıçta 120 mm/m, %50 doluluk ve ayda 4 eşit yağış olayı seçilidir. Bunlar örnek değerlerdir. Kök derinliği sezon boyunca sabittir.
+1. Kök deposu (mm), bir metre toprakta tarla kapasitesi ile solma noktası arasındaki kullanılabilir su (mm/m) ve etkin kök derinliği (m) çarpımıdır. Başlangıçta 120 mm/m, %50 doluluk ve ayda 4 eşit yağış olayı seçilidir. Bunlar örnek değerlerdir. Varsayılan sabit takvimde kök derinliği sezon boyunca sabittir; dinamik mod yıllıklarda değişir.
 2. Aylık yağış normali ayın içine eşit aralıklarla dağıtılır. Her olayın yüzey akışı, GCN250 eğri numarası ve ortalama ön nem koşuluyla ayrı hesaplanır. Kalan su depoya girer. Kapasite fazlası drene olur. Kar, kapiler yükselme ve değişken ön nem modellenmez. [Olay bazında eğri numarası yöntemi](https://www.hec.usace.army.mil/confluence/hmsdocs/hmstrm/canopy-surface-infiltration-and-runoff-volume/infiltration/scs-curve-number-loss-model)
 3. Günlük talep, aylık potansiyel ET’nin günlük ortalaması ve gelişme evresindeki Kc çarpımıdır. Günlük p eşiği talebe göre ayarlanır. Depo kritik düzeyin altına indiğinde tek Kc yaklaşımında ET, su stresi katsayısı Ks ile azalır. **Sulu tarım** stres oluşmasını önleyecek net suyu ekler. Sulama randımanı ve kaynak sınırı hesaba katılmaz. [FAO-56, bölüm 8 ve tablolar 19, 22](https://www.fao.org/4/x0490e/x0490e0e.htm)
 4. Bağıl sezon verimi `Ya/Ym = 1 − Ky × (1 − ETa/ETm)` ile hesaplanıp 0–1 arasına sınırlanır. **kg/da** için aynı yer, ürün, çeşit, üretim ortamı ve takvimde su stresi olmadan ulaşılabilir yerel verimi (Ym) girin. Bu değer yalnızca o oturumda ilgili hücre, ürün, pH ve ortam için kullanılır. Su açığı %50’yi aşarsa, kritik kısıt varsa veya Ym girilmemişse mutlak verim gösterilmez. %50 sınırı aşırı tahminleri engellemek için seçilmiş bir uygulama kuralıdır. Tam sulamada hesap girilen Ym değerine eşittir. [FAO-66, su ve verim ilişkisi, tablo 1](https://www.fao.org/4/i2800e/i2800e02.pdf)
 
 **Suya duyarlılık** tablosu, diğer koşulları sabit tutarak toprak deposunu, ilk doluluğu ve ay içindeki yağış sayısını değiştirir. Tane mısırda FAO katsayısını (1,25) Ankara deneyindeki katsayıyla (0,96) karşılaştırır. Bu tek deney tüm ilin veya günümüzdeki çeşitlerin doğrulaması sayılamaz. [Yıldırım ve Kodal, 1998](https://journals.tubitak.gov.tr/agriculture/vol22/iss1/10/)
 
-**Sera senaryosu** doğrudan yağışı keser ve sıcaklık farkını aktif aylara uygular. Başlangıç +2 °C ve %80 ışık geçirgenliğidir. İçeri ulaşan kısa dalga ışınım toplamı günlük MJ/m² olarak gösterilir. Işığın hasada bire bir aktarıldığı varsayılmaz. Sera için ayrı bir yerel Ym girin. Su talebi yaklaşık olarak dış ortam PET ve aynı takvimle hesaplanır. Havalandırma, gece sıcaklığı, ısıtma, CO₂, çeşit ve sezon uzaması modellenmez. Kg/da farkı iki referansa ve su açığına bağlıdır. Ticari sera uygunluğu veya kârlılık puanlanmaz.
+**Sera senaryosu** doğrudan yağışı keser ve sıcaklık farkını aktif aylara uygular. Başlangıç +2 °C ve %80 ışık geçirgenliğidir. İçeri ulaşan kısa dalga ışınım toplamı günlük MJ/m² olarak gösterilir. Işığın hasada bire bir aktarıldığı varsayılmaz. Sera için ayrı bir yerel Ym girin. Sera su talebi dış PET × Kc × (0,35 + 0,65 × geçirgenlik) ile yaklaşık hesaplanır; enerji dengesi çözülmez. Havalandırma, gece sıcaklığı, ısıtma, CO₂, çeşit ve sezon uzaması modellenmez. Kg/da farkı iki referansa ve su açığına bağlıdır. Ticari sera uygunluğu veya kârlılık puanlanmaz.
+
+## Dinamik fenoloji ve kök gelişimi
+
+1. Haritada geçerli bir nokta sabitleyin ve ürünü seçin.
+2. **Su, kg/da ve hassas dönemde don → Sezon ve referans** sekmesine gidin.
+3. **Dinamik GDD / kök / Kc (deneysel, tüm harita)** kutusunu işaretleyin ve **Ayarları uygula** düğmesine basın. Pencereyi kapattığınızda harita yeni ayarlarla hesaplanır.
+4. Sezon raporundan aktif gün sayısı, GDD, termal tamamlanma, kök su girişi, su talebi ve bütçe farkını okuyun. Mod değiştiğinde yerel referans verimi ayrıdır; gerekiyorsa yeni referansı girip tekrar uygulayın.
+5. Eski hesaplara dönmek için aynı kutuyu kaldırıp ayarları uygulayın.
+
+GDD, günlük ortalama sıcaklığın taban sıcaklığını aşan kısmının toplamıdır: `GDD = Σ max(0, Tmean − Tbase)`. Katalog evre süreleri termal gelişim oranlarına çevrilir; kök derinliği ve Kc bu evrelere göre değişir. Kök genişledikçe yeni toprak bölgesinden başlangıç doluluğu oranında su bütçesine giriş olur. Hedef GDD erken tamamlanırsa sezon sona erer; katalog süresinde tamamlanmazsa termal puan tamamlanma oranıyla sınırlandırılır ve mutlak verim raporlanmaz.
+
+Varsayılan grup tabanları kışlık tahılda 0 °C, yazlık yıllıklarda 10 °C, diğer yıllıklarda 5 °C; ilk kök derinliği maksimumun %20'sidir. Bu değerler ve GDD hedefleri ölçülmüş çeşit parametreleri değildir. `crops.local.json` dosyasındaki isteğe bağlı `gdd_base_c`, `gdd_target` ve `initial_root_fraction` alanları ile özelleştirilebilir. Dosyayı değiştirmeden önce uygulamayı kapatıp yedekleyin. Çok yıllık bitkiler ana motorda sabit takvimi kullanır. Vernalizasyon, fotoperiyot, yüksek sıcaklık üst eşiği ve dormansi çözülmez.
+
+**Kök gelişimi / toprak** sekmesi, kullanıcı tanımlı FC, WP ve Ks ile ayrı bir hidrolik senaryo çalıştırır; bu sekmedeki girdiler ana haritayı değiştirmez. Ana motor SCS-CN yaklaşımını korur. [Ayrıntılı yöntem ve varsayımlar](docs/BILIMSEL_GELISTIRME.md).
 
 ## Akış, nem ve don
 
@@ -56,9 +82,27 @@ Bir noktayı ve ürünü seçip **Su, kg/da ve hassas dönemde don** düğmesini
 
 **3B parsel** açık tarla sezonunun ortasına tek yağış ekler. Yerel kayıplar ve çatı akışı eğim boyunca yönlendirilir. Azami sızma kapasitesi dolmamış hücreler gelen suyu alabilir. Hesap dışı alana ulaşan su ayrıca sayılır. 1 m² gösterim yaklaşık 30 m yükseklik verisinin enterpolasyonudur. Gölge hesabındaki %30 dağınık ışık payı bir varsayımdır. Işınım verisi eksikse bu katman bej görünür. Yerel verim referansı varsa sonuç yalnızca geçerli olduğu hücrede gösterilir.
 
+### 3B parselde doğrusal olmayan ışık-verim tepkisi
+
+Bir ürün seçip **3B parsel** ekranını açın; nesnelerin boyutlarını ve konumlarını düzenleyerek gölge senaryosunu yeniden hesaplatın. Işınım katmanındaki bağıl ışık oranını, hücre bilgisiyle birlikte inceleyin. Su talebi `ET0 × Kc × (0,35 + 0,65 × f)` ile yaklaşık ölçeklenir; burada f gölgesiz koşula göre 0–1 ışık oranıdır. Yerel gölgesiz referans verim ile FAO su tepkisi, normalize üstel ışık çarpanı `L(f) = (1 − exp(−α f)) / (1 − exp(−α))` üzerinden birleştirilir. α = 0 doğrusal limittir. L(0) = 0, L(1) = 1.
+
+| Senaryo grubu | Varsayılan α |
+| --- | ---: |
+| Mısır, ayçiçeği, aspir, kavun, karpuz | 0,75 |
+| Diğer ürünler | 1,50 |
+| Marul ve ıspanak | 2,50 |
+
+Yerel katalogda `light_saturation` (0–8) ile değer değiştirilebilir. Bunlar bitki grubu varsayımlarıdır; PAR, fotosentez veya hasat ölçümleriyle kalibre edilmiş değildir. Dinamik modda olgunluk sonrası olay için kök deposu hesaplanmaz; eksik termal tamamlanmada kg/da gösterilmez.
+
 **Farklı kaydet** ile kaydedilen yeni parseller veri modunu saklar. Demo parsellerini demoda, Ankara parsellerini Ankara modunda açın. Eski kayıtlarda mod bilgisi bulunmadığı için konum ve girdileri kontrol edin. Bina dizini yoksa yine elle nesne ekleyebilirsiniz.
 
 **Yıllık grafikler** aylık senaryo kök suyunu, net sulamayı ve ET’yi bölgesel tarihsel nemden ayrı gösterir. **Hassas dönemde don** sayfasında çeşidinizin çiçeklenme veya fide dönemini ve sıcaklık eşiğini seçin. Gösterilen oran 1991–2020 döneminde en az bir gün dış hava minimumu eşiğe inen veya altında kalan yılların payıdır. Don haritası ortak birincilerden en yüksek sıklığa sahip ürün takvimini kullanır. Bu yüzde hasar veya sera içi don olasılığı vermez. [FAO, don zararı ve kritik sıcaklıklar](https://www.fao.org/4/y7223e/y7223e0a.htm)
+
+## Ek senaryolar ve CSV aktarımı
+
+- **Monte Carlo** sekmesinde örnek sayısını ve girdi aralıklarını ayarlayın; yağış/PET korelasyonu -%100 ile +%100 arasındadır. **Simülasyonu çalıştır** ile başlatın, gerekirse **İptal** düğmesini kullanın. P05/P50/P95 senaryo yüzdelikleridir, istatistiksel güven aralığı veya hasat olasılığı değildir.
+- **Günlük / saatlik hava** sekmesinde ekim yılını ve CSV dosyasını seçin. **Saha doğrulaması** gerçek il paketi gerektirir; geçerli tahminlerde koşullu hata, hariç örneklerde neden ve kapsama raporlanır. CSV biçimleri [bilimsel yöntem belgesinde](docs/BILIMSEL_GELISTIRME.md) açıklanmıştır.
+- **Analiz CSV dışa aktar** düğmesi için haritada nokta sabitleyin, hesaplamanın tamamlanmasını bekleyin ve CSV dosyasını kaydedin. Ürün kimliği, koordinat, açık tarla/sera, sulama, puan, ET, varsa sezon verimi ve veri türü aktarılır. Boş verim sıfır değildir. Dinamik/sabit model tercihini raporla birlikte ayrıca kaydedin; mevcut CSV'de bu mod için ayrı sütun yoktur. Koordinatları paylaşmadan önce kontrol edin.
 
 ## Katalog ve kaynaklar
 

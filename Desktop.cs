@@ -292,6 +292,16 @@ public sealed partial class DesktopWindow : Form {
         clearPin=ButtonFor("Seçimi kaldır",()=>{map.pinned=-1;map.Invalidate();Inspect();});
         location.Controls.Add(Group(minus,zoom,plus,ButtonFor(TerrainModel.IsDemo?"Tüm örnek":"Tüm "+model.package.name,()=>map.ScaleAt(1)),
             ButtonFor(model.package.IsAnkara?"Dağyaka":"Paket merkezi",()=>{ResetCoordinates();tabs.SelectedIndex=0;map.ShowCentre();}),clearPin));
+        location.Controls.Add(ButtonFor("Veri paketleri",()=>{
+            string next=PackageManager.Select(this);
+            if(next==null)return;
+            try{
+                var info=new System.Diagnostics.ProcessStartInfo(Application.ExecutablePath,"--region"){UseShellExecute=false,WorkingDirectory=AppDomain.CurrentDomain.BaseDirectory};
+                info.EnvironmentVariables["AGROHARITA_DATA"]=next;
+                using(var process=System.Diagnostics.Process.Start(info)){if(process==null)throw new InvalidOperationException("Yeni oturum başlatılamadı.");}
+                Close();
+            }catch(Exception ex){MessageBox.Show(this,ex.Message,"Veri paketi");}
+        }));
         location.Controls.Add(coordinateMessage);
         coordinateMessage.Name="coordinateMessage";coordinateMessage.ForeColor=Color.FromArgb(255,220,148);
         foreach(var input in new[]{latitude,longitude}){
@@ -644,12 +654,8 @@ static class Program {
             }
             if(args.Contains("--ankara")||args.Contains("--region")||noDefault){
                 if(string.IsNullOrWhiteSpace(path)){
-                    using(var dialog=new FolderBrowserDialog{
-                        Description="İl veri paketindeki grids.json ve terrain.bin dosyalarını içeren klasörü seçin.",
-                        ShowNewFolderButton=false}){
-                        if(dialog.ShowDialog()!=DialogResult.OK)return;
-                        path=dialog.SelectedPath;
-                    }
+                    path=PackageManager.Select(null);
+                    if(path==null)return;
                 }
                 if(File.Exists(Path.Combine(path,"SYNTHETIC")))
                     throw new InvalidDataException("Bu klasör sentetik örnek içeriyor. Ankara veri klasörünü seçin veya demo.bat kullanın.");

@@ -2,6 +2,8 @@
 
 [Türkçe rehber](../README.md) · [English guide](../README.en.md) · [v0.9.0-beta.1](https://github.com/modern-khan/AgroHarita-Community/releases/tag/v0.9.0-beta.1)
 
+> Her zaman aynı sürümün üç dosyasını birlikte [Releases](https://github.com/modern-khan/AgroHarita-Community/releases) sayfasından alın. Aşağıdaki doğrudan bağlantılar beta.1 içindir; beta.2 yayımlandığında beta.2 dosyalarını seçin. SHA-256 listelerini sürümler arasında karıştırmayın.
+
 ## Windows 10 ve 11 x64
 
 1. [Windows x64 ZIP’ini](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/AgroHaritaAnkara-Windows-x64.zip) ve [SHA256SUMS.txt](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/SHA256SUMS.txt) dosyasını aynı klasöre indirin. GitHub hesabı gerekmez. [Kaynak kodunu](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/AgroHarita-Source.zip) da indirirseniz aşağıdaki komut her iki arşivi kontrol eder.

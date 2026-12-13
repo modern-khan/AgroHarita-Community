@@ -1,4 +1,6 @@
-# AgroHarita Community · v0.9.0-beta.1
+# AgroHarita Community · v0.9.0-beta.2 (yayın adayı)
+
+Beta.1 yayınlandı; dosyaları korunur. Beta.2 için derleme, açık Ankara regresyonu, temiz Windows VM, eşleşen ZIP/hash ve sahip onayı yeniden gerekir. Beta.2'nin testleri bu entegrasyon hazırlanırken henüz çalıştırılmadı.
 
 ## Kapsam ve dosyalar
 
@@ -23,3 +25,8 @@ Temiz bir Git çalışma klasöründe PowerShell ile `.\tools\package.ps1` çal�
 ## Gerçek Ankara verileriyle yerel sınama
 
 Kişisel bilgisayarda mevcut il paketiyle `.\test.bat "..\AgroHaritaAnkara\data"` çalıştırın. [Kaynak doğrulaması](VERI.md) için özgün rasterler de gerekir. Yerel analiz, veri dağıtımı ve saha doğrulamasını ayrı değerlendirin. Arşiv aracı yalnız dağıtım hakları ayrıca incelenmiş paketlere yöneliktir. Bu Ankara paketi için `--rights-reviewed` beyanını kullanmayın.
+
+## Beta.2 ek kontrolleri
+- [ ] Ana motor GDD/kök/Kc, sera ET, ışık tepkisi, korelasyon/iptal, kapsama ve paket güvenliği testleri geçer.
+- [ ] Ankara 25 ilçe, 20.000 hücre, dinamik mod nokta testleri ve dört başlatıcı temiz VM'de geçer.
+- [ ] Beta.2 taslağının hedefi ve üç dosya doğrulanır; beta.1 değişmez. Ticari kaynak veya özel Git geçmişi dahil edilmez.
