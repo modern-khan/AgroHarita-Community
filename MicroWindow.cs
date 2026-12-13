@@ -33,7 +33,7 @@ public sealed class ParcelView : Control {
         for(int i=0;i<n;i++){
             Color c;
             if(result.blocked[i])c=Color.FromArgb(87,83,78);
-            else if(double.IsNaN(result.root[i])||(layer==1&&double.IsNaN(result.light[i])))c=Color.Bisque;
+            else if(double.IsNaN(result.et[i])||(layer==0&&double.IsNaN(result.root[i]))||(layer==1&&double.IsNaN(result.light[i])))c=Color.Bisque;
             else if(layer==2)c=Blend(Color.FromArgb(245,238,204),Color.SteelBlue,result.water[i]/water);
             else if(layer==1)c=Blend(Color.FromArgb(48,54,90),Color.FromArgb(255,224,126),(result.light[i]-.30)/.70);
             else c=Blend(Color.FromArgb(241,197,124),Color.FromArgb(42,120,78),peak>0?result.root[i]/peak:0);
@@ -183,7 +183,7 @@ public sealed class MicroWindow : Form {
         side.Controls.Add(Row(place,move,apply,remove));
         side.Controls.Add(status);
         bar.Controls.Add(colourKey);ShowKey();
-        side.Controls.Add(LabelFor(TerrainModel.IsDemo?"Demo parseli sentetik topografya ve iklim kullanır.":"Hücre 1 m². Topografya ~30 m, iklim ~1 km. Olay sezon ortasına eklenir. Gölge: ET talebinde %65 ışınım payı ve doğrusal ışık-verim senaryosu. Kalibre edilmedi."));
+        side.Controls.Add(LabelFor(TerrainModel.IsDemo?"Demo parseli sentetik topografya ve iklim kullanır.":"Hücre 1 m². Topografya ~30 m, iklim ~1 km. Olay sezon ortasına eklenir. Gölge: ET talebinde %65 ışınım payı ve bitkiye göre üstel doygunluk senaryosu. Kalibre edilmedi. Dinamik fenolojide olgunluk sonrası olay kök deposuna eklenmez."));
         if(buildings.HasRecords)side.Controls.Add(LabelFor("Bina ayak izleri © Microsoft Global ML Building Footprints • CDLA Permissive 2.0."));
         foreach(var field in new[]{width,depth,rain,capacity,defaultH})field.ValueChanged+=(s,e)=>ControlsChanged();
         crop.SelectedIndexChanged+=(s,e)=>ControlsChanged();mapped.CheckedChanged+=(s,e)=>ControlsChanged();irrigated.CheckedChanged+=(s,e)=>ControlsChanged();
@@ -263,7 +263,7 @@ public sealed class MicroWindow : Form {
     void RemoveObject(){int j=items.SelectedIndex-1;if(j>=0){scene.objects.RemoveAt(j);ListObjects(-1);Calculate();}}
     void InspectCell(int i){
         if(result==null)return;
-        cellInfo.Text=result.blocked[i]?"Seçili hücre • yapı tabanı":double.IsNaN(result.root[i])?"Su, yapılaşma veya veri eksikliği. Hesap dışı.":string.Format("Kök deposu  {0:F1} mm   ·   Sezon ET %{1:F1}\nIşınım {2}   ·   Sızma {3:F1} mm",result.root[i],100*result.et[i],double.IsNaN(result.light[i])?"veri eksik":"%"+(100*result.light[i]).ToString("F0"),result.water[i])+
+        cellInfo.Text=result.blocked[i]?"Seçili hücre • yapı tabanı":double.IsNaN(result.et[i])?"Su, yapılaşma veya veri eksikliği. Hesap dışı.":string.Format("Kök deposu  {0}   ·   Sezon ET %{1:F1}\nIşınım {2}   ·   Sızma {3:F1} mm",double.IsNaN(result.root[i])?"olgunluk sonrası olay":result.root[i].ToString("F1")+" mm",100*result.et[i],double.IsNaN(result.light[i])?"veri eksik":"%"+(100*result.light[i]).ToString("F0"),result.water[i])+
             (double.IsNaN(result.kgDa[i])?"":string.Format("\nIşık ve su senaryosu {0:F1} kg/da",result.kgDa[i]));
     }
     async void Calculate(){
@@ -278,7 +278,7 @@ public sealed class MicroWindow : Form {
             if(token.IsCancellationRequested||IsDisposed)return;
             result=output;view.Display(result);ShowKey();place.Enabled=true;cellInfo.Text="";
             if(pickedId!=null)view.PickBuilding(result.solids.FirstOrDefault(o=>o.sourceId==pickedId));
-            summary.Text=string.Format("Olay günü {0}   ·   Kök deposu {1:F1} mm\nHesap alanı {2} / {3} m². Bej alanlar hariç.",result.eventDay,result.capacity,result.planted,result.w*result.h);
+            summary.Text=string.Format("Olay günü {0}   ·   En yüksek olay günü kök kapasitesi {1:F1} mm\nHesap alanı {2} / {3} m². Bej alanlar hariç.",result.eventDay,result.capacity,result.planted,result.w*result.h);
             waterInfo.Text=string.Format("Olay su bütçesi (litre)\nSızan {0:F0}  •  Yüzeyde {1:F0}\nÇıkış {2:F0}  •  Hesap dışı alana {3:F0}",result.infiltrated,result.retained,result.exported,result.unresolved);
             status.Text=!buildings.HasRecords?"Bina kaydı yok. Yalnızca eklediğiniz nesneler kullanıldı.":
                 !scene.buildings?"Kayıtlı binalar devre dışı.":string.Format("Yakında {0} kayıtlı bina • {1} varsayılan yükseklik",result.localBuildings,result.assumed);

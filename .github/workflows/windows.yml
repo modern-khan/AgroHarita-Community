@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       draft_release:
-        description: 'Create PRIVATE draft release v0.9.0-beta.1 (requires maintainer review)'
+        description: 'Create unpublished draft release v0.9.0-beta.2 (requires maintainer review)'
         type: boolean
         default: false
 
@@ -123,17 +123,17 @@ jobs:
           # Refresh only unpublished drafts; never replace or publish an existing public release.
           $existing = gh release list --limit 100 --json tagName,isDraft
           if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect existing releases' }
-          $release = ($existing | ConvertFrom-Json) | Where-Object { $_.tagName -eq 'v0.9.0-beta.1' }
+          $release = ($existing | ConvertFrom-Json) | Where-Object { $_.tagName -eq 'v0.9.0-beta.2' }
           if ($release) {
             if (-not $release.isDraft) {
               Write-Host 'Published release exists; preserving it.'
               exit 0
             }
-            gh release upload v0.9.0-beta.1 dist/AgroHaritaAnkara-Windows-x64.zip dist/AgroHarita-Source.zip dist/SHA256SUMS.txt --clobber
+            gh release upload v0.9.0-beta.2 dist/AgroHaritaAnkara-Windows-x64.zip dist/AgroHarita-Source.zip dist/SHA256SUMS.txt --clobber
             if ($LASTEXITCODE -ne 0) { throw 'Draft asset refresh failed' }
-            gh release edit v0.9.0-beta.1 --target "${{ github.sha }}" --notes-file docs/RELEASE_NOTES.md
+            gh release edit v0.9.0-beta.2 --target "${{ github.sha }}" --notes-file docs/RELEASE_NOTES.md
             if ($LASTEXITCODE -ne 0) { throw 'Draft metadata refresh failed' }
             exit 0
           }
-          gh release create v0.9.0-beta.1 dist/AgroHaritaAnkara-Windows-x64.zip dist/AgroHarita-Source.zip dist/SHA256SUMS.txt --draft --prerelease --target "${{ github.sha }}" --title "AgroHarita v0.9.0-beta.1" --notes-file docs/RELEASE_NOTES.md
+          gh release create v0.9.0-beta.2 dist/AgroHaritaAnkara-Windows-x64.zip dist/AgroHarita-Source.zip dist/SHA256SUMS.txt --draft --prerelease --target "${{ github.sha }}" --title "AgroHarita v0.9.0-beta.2" --notes-file docs/RELEASE_NOTES.md
           if ($LASTEXITCODE -ne 0) { throw 'Draft release creation failed' }

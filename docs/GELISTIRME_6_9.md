@@ -48,3 +48,5 @@ Yeni çıktı klasörü boş olmalı. prepare.py Polygon/MultiPolygon kabul eder
 
 ## Doğrulama
 Demo testleri GDD, kök derinliği, su korunumu, tam sulama, FC−WP, Ks sınırı, Sentinel indeksleri/maske/CSV koordinat kontrolü ve il manifestini sınar. Gerçek veri kalibrasyonu yapılmış sayılmaz.
+
+Güncel not: [ana motorun seçilebilir dinamik fenoloji entegrasyonu ve ışık tepki modeli](BILIMSEL_GELISTIRME.md#ana-motor-seçilebilir-fenoloji-ve-doğrusal-olmayan-işik-tepkisi) eklendi. Varsayılan sabit harita korunur; opt-in yıllıklar için ortak GDD/evre/kök fonksiyonları kullanır.

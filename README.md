@@ -1,4 +1,6 @@
-# AgroHarita Community · v0.9.0-beta.1
+# AgroHarita Community · v0.9.0-beta.2 (yayın adayı)
+
+> Beta.2 henüz yayımlanmamışsa aşağıdaki doğrudan indirmeler yayımlanmış beta.1 içindir; [Releases](https://github.com/modern-khan/AgroHarita-Community/releases) sayfasından sürümü kontrol edin.
 
 **Türkçe** · [English](README.en.md) · [Windows paketi](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/AgroHaritaAnkara-Windows-x64.zip) · [Kullanım kılavuzu](Kullanim.md) · [Veri kaynakları](data/Kaynaklar.md) · [Veriye erişim](docs/VERI_ERISIMI.md)
 
@@ -39,7 +41,7 @@ Ankara haritasında Dağyaka işareti, 2021 arazi örtüsünde yapılaşmış bi
 | --- | --- |
 | **Uygunluk · 0–100** | Sıcaklık, su, pH ve eğim puanlarının en düşüğüdür. Nokta ekranı en az 35 puan alan en fazla altı adayı gösterir. **Tüm puanları karşılaştır** ile eşik altındaki aktif ürünleri de görebilirsiniz. |
 | **ET %** | Sezonluk su talebinin karşılanan payıdır. Tam sulamada model, su kaynağının yeterli olduğunu varsayar. |
-| **Verim · kg/da** | Aynı koşullarda su stresi olmadan ulaşılabilen yerel verimi girmeniz gerekir. Kritik kısıt varsa veya su açığı %50’yi aşarsa sonuç gösterilmez. |
+| **Verim · kg/da** | Aynı koşullarda su stresi olmadan ulaşılabilen yerel verimi girmeniz gerekir. Kritik kısıt varsa, su açığı %50’yi aşarsa veya dinamik modda termal hedef tamamlanmazsa sonuç gösterilmez. |
 | **Don sıklığı** | Gerçek pakette 1991–2020 arasında en az bir eşik olayı görülen yılların payıdır. Ürünün hasar olasılığını veya sera içi sıcaklığı ölçmez. |
 
 **Modelin sınırı** · Uygunluk puanı hasat miktarını veya başarı olasılığını vermez. Model bağımsız parsel hasatlarıyla doğrulanmamıştır. Gerçek pakette arazi yaklaşık 30 m, iklim yaklaşık 1 km, don ve toprak nemi yaklaşık 9 km ölçeğindedir. Yakınlaştırma gözlemlerin çözünürlüğünü artırmaz.
@@ -74,8 +76,12 @@ Uygulamayı kapatıp kaynak klasöründe PowerShell açın. Aşağıdaki veri yo
 
 [Gölge, saha verileri, Monte Carlo, sıralama ve günlük hava verileri](docs/BILIMSEL_GELISTIRME.md)
 
-[GDD/kök gelişimi, hidrolik toprak modeli, Sentinel-2 indeksleri ve Türkiye il paketleri](docs/GELISTIRME_6_9.md). Bu deneysel senaryolar mevcut harita puanını değiştirmez. Yeni illerin gerçek verileri ayrıca hazırlanmalıdır.
+[GDD/kök gelişimi, hidrolik toprak modeli, Sentinel-2 indeksleri ve Türkiye il paketleri](docs/GELISTIRME_6_9.md). Varsayılan sabit takvim korunur. Su dengesi → Sezon ve referans → **Dinamik GDD / kök / Kc** ile yıllıklarda ana harita yeniden hesaplanır; çok yıllıklar sabit modelde kalır. Özel hidrolik sekme ve Sentinel CSV ayrı senaryolardır. Yeni illerin gerçek verileri ayrıca hazırlanmalıdır.
 
 ## Yayın adayı
 
 [Kurulum ve test](docs/YAYIN_KONTROL.md) · [Sürüm notları](CHANGELOG.md) · [Gizlilik](PRIVACY.md) · [Güvenlik](SECURITY.md) · [Haklar ve veri lisansları](NOTICE.md). Beta araştırma, eğitim ve ön değerlendirme içindir. Bağımsız saha doğrulaması ilk beta için önkoşul değildir. Sonuçlar kesin hasat veya sulama talimatı değildir. [Ankara açık veri kaydı](open-data/README.md) · [Community lisansı](LICENSE). [Ticari model ve lisans stratejisi](docs/LICENSING.md). Aynı Release içindeki AgroHarita-Source.zip ücretsiz edinilebilir.
+
+## Beta.2 yenilikleri
+
+Ankara açık veri ve AcikVeri.bat korunur. İsteğe bağlı dinamik fenoloji, doğrusal olmayan mikroparsel ışık-verim tepkisi, sera ET geçirgenlik düzeltmesi, korelasyonlu ve iptal edilebilir Monte Carlo, koşullu hata/kapsama analizi ve sınırlı mikroparsel önbelleği eklenmiştir. **Veri paketleri** ile harici il klasörü veya güvenilir SHA-256 değeriyle hakları teyit edilmiş çekirdek ZIP açılabilir; gömülü Ankara verisinin ayrı indirilmesi gerekmez. **Analiz CSV dışa aktar** noktasal sezon sonuçlarını kaydeder. Ticari modüller dağıtıma dahil değildir. Bu deneysel katsayılar saha verisiyle kalibre edilmemiştir. [Kullanım kılavuzu](Kullanim.md) · [Bilimsel yöntem](docs/BILIMSEL_GELISTIRME.md).

@@ -24,6 +24,8 @@ public class Crop {
     public int sowing_doy;
     public double root_depth_m,depletion_fraction_p,reference_yield_t_ha,ky_seasonal;
     public string reference_kind,root_source,ky_source;
+    // Optional local cultivar scenario overrides; null = provisional group defaults.
+    public double? gdd_base_c,gdd_target,initial_root_fraction,light_saturation;
     public Dictionary<string,double> stage_days,kc;
     public Ecology ecocrop;
     public override string ToString(){return name_tr;}
@@ -42,7 +44,7 @@ public class WeatherGrid {
 }
 public struct CropDay {public int month,day; public double kc;}
 public struct MonthStage {public int days; public double kcDays;}
-public struct Result {public float score,et,response; public double water,thermal,soil,topo;}
+public struct Result {public float score,et,response; public double water,thermal,soil,topo,completion;}
 public struct RankedCrop {public int crop,rank; public Result period; public double seasonKgDa;}
 public struct CropArea {public int count,shared,painted; public double shareWeight,seasonEtSum;}
 public class Layer : IDisposable {

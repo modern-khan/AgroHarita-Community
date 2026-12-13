@@ -16,6 +16,41 @@ public sealed class HydraulicSoil {
     // Effective conductivity-limited event: no Green-Ampt suction or Richards claim.
     public double Infiltration(double rain,double hours){return Math.Min(rain,ks*hours);}
 }
+// Shared thermal-stage/root progression for the main engine and hydraulic sandbox.
+public sealed class CropPhenology {
+    public readonly double baseTemp,target,initialFraction;
+    readonly double ini,dev,mid,late,kIni,kMid,kEnd,maxRoot,total;
+    public CropPhenology(Crop crop,double t,double target,double fraction){
+        baseTemp=t;this.target=target;initialFraction=fraction;
+        ini=crop.stage_days["ini"];dev=crop.stage_days["dev"];mid=crop.stage_days["mid"];late=crop.stage_days["late"];
+        total=ini+dev+mid+late;kIni=crop.kc["ini"];kMid=crop.kc["mid"];kEnd=crop.kc["end"];maxRoot=crop.root_depth_m;
+    }
+    public static bool Supports(Crop c){return !c.season_type.StartsWith("perennial_",StringComparison.Ordinal);}
+    public static void Validate(Crop c){
+        if((c.gdd_base_c.HasValue&&!(c.gdd_base_c.Value>=-20&&c.gdd_base_c.Value<=40))||
+            (c.gdd_target.HasValue&&!(c.gdd_target.Value>=50&&c.gdd_target.Value<=10000))||
+            (c.initial_root_fraction.HasValue&&!(c.initial_root_fraction.Value>=.01&&c.initial_root_fraction.Value<=1))||
+            (c.light_saturation.HasValue&&!(c.light_saturation.Value>=0&&c.light_saturation.Value<=8)))
+            throw new InvalidDataException("GDD veya ışık senaryosu parametresi geçersiz: "+c.id);
+    }
+    public static CropPhenology ForCrop(Crop c){
+        double t=c.gdd_base_c??(c.season_type=="winter_cereal"?0:c.season_type.StartsWith("summer_",StringComparison.Ordinal)?10:5);
+        // Provisional defaults, not experimentally identified cultivar thermal requirements.
+        double total=c.stage_days.Values.Sum();
+        double target=c.gdd_target??(c.season_type=="winter_cereal"?1600:Math.Max(50,Math.Min(10000,.8*total*Math.Max(5,(c.ecocrop.temp_min_opt+c.ecocrop.temp_max_opt)/2-t))));
+        return new CropPhenology(c,t,target,c.initial_root_fraction??.2);
+    }
+    public double Advance(double gdd,double temperature){return gdd+Math.Max(0,temperature-baseTemp);}
+    public double Progress(double gdd){return TerrainModel.Clamp(gdd/target,0,1);}
+    public double Depth(double gdd){double phase=Progress(gdd)*total;return maxRoot*(initialFraction+(1-initialFraction)*TerrainModel.Clamp((phase-ini)/dev,0,1));}
+    public double Kc(double gdd,out string stage){
+        double fraction=Progress(gdd),phase=fraction*total;
+        if(phase<ini){stage="Başlangıç";return kIni;}
+        if(phase<ini+dev){stage="Gelişme";return kIni+(kMid-kIni)*(phase-ini)/dev;}
+        if(phase<ini+dev+mid){stage="Orta";return kMid;}
+        stage=fraction>=1?"Olgun":"Son";return kMid+(kEnd-kMid)*TerrainModel.Clamp((phase-ini-dev-mid)/late,0,1);
+    }
+}
 public sealed class GrowthOptions {
     public readonly double baseTemp,targetGdd,initialFraction,stormHours;
     public readonly HydraulicSoil soil;
@@ -43,9 +78,8 @@ public partial class TerrainModel {
         if(opt==null||k<0||k>=crops.Length||sowingYear<1900||sowingYear>2200)throw new ArgumentException("Senaryo geçersiz.");
         var site=ReadSite(i,ph);if(!site.valid)throw new InvalidDataException("Arazi verisi eksik.");
         var crop=crops[k];var ws=waterSettings;var soil=opt.soil;
-        double ini=crop.stage_days["ini"],dev=crop.stage_days["dev"],mid=crop.stage_days["mid"],late=crop.stage_days["late"];
-        double total=ini+dev+mid+late;
-        var r=new GrowthResult{initialDepth=crop.root_depth_m*opt.initialFraction,stage="Başlangıç"};
+        var phenology=new CropPhenology(crop,opt.baseTemp,opt.targetGdd,opt.initialFraction);
+        var r=new GrowthResult{initialDepth=phenology.Depth(0),stage="Başlangıç"};
         double depth=r.initialDepth,capacity=soil.Available(depth),store=capacity*ws.initial/100.0;
         r.initial=store;double offset=cover==null?0:cover.meanTemperatureOffset;
         int year=sowingYear,prev=-1;
@@ -55,20 +89,13 @@ public partial class TerrainModel {
             var date=new DateTime(year,d.month+1,d.day+1);
             var obs=observed==null?null:observed.At(date);
             double temp=(obs==null?ClimateValue(0,d.month,site.climate):obs.temperature)+offset;
-            double degree=Math.Max(0,temp-opt.baseTemp);
-            // Thermal time advances continuously; catalog stage proportions are provisional.
-            r.gdd+=degree;
-            double fraction=Clamp(r.gdd/opt.targetGdd,0,1),phase=fraction*total;
-            double rootGrowth=Clamp((phase-ini)/dev,0,1);
-            double nextDepth=crop.root_depth_m*(opt.initialFraction+(1-opt.initialFraction)*rootGrowth);
+            r.gdd=phenology.Advance(r.gdd,temp);
+            double fraction=phenology.Progress(r.gdd);
+            double nextDepth=phenology.Depth(r.gdd);
             double nextCapacity=soil.Available(nextDepth);
             double entry=Math.Max(0,nextCapacity-capacity)*ws.initial/100.0;
             store+=entry;r.rootEntry+=entry;capacity=nextCapacity;depth=nextDepth;
-            double kc=crop.kc["ini"];
-            if(phase<ini)r.stage="Başlangıç";
-            else if(phase<ini+dev){r.stage="Gelişme";kc+=(crop.kc["mid"]-kc)*(phase-ini)/dev;}
-            else if(phase<ini+dev+mid){r.stage="Orta";kc=crop.kc["mid"];}
-            else {r.stage=fraction>=1?"Olgun":"Son";kc=crop.kc["mid"]+(crop.kc["end"]-crop.kc["mid"])*Clamp((phase-ini-dev-mid)/late,0,1);}
+            double kc=phenology.Kc(r.gdd,out r.stage);
             double rain=0;
             if(cover==null){
                 if(obs!=null)rain=obs.rain;
@@ -79,7 +106,7 @@ public partial class TerrainModel {
             // Root bucket stores available water up to field capacity. Excess drains the same day.
             store+=accepted;double drain=Math.Max(0,store-capacity);store-=drain;
             double et0=obs==null?ClimateValue(2,d.month,site.climate)/MonthDays[d.month]:obs.et0;
-            double demand=et0*kc;
+            double demand=et0*kc*ScientificScenarios.ShadedDemand(cover==null?1:cover.lightFraction);
             double critical=(1-Clamp(crop.depletion_fraction_p+.04*(5-demand),.1,.8))*capacity;
             double supplement=full?Math.Max(0,Math.Max(demand,critical)-store):0;
             store+=supplement;
@@ -99,9 +126,10 @@ public sealed partial class DesktopWindow {
     void AddGrowthTab(TabControl pages,int i,int k,bool full,double? ph,GreenhouseScenario cover){
         var page=new TabPage("Kök gelişimi / toprak");pages.TabPages.Add(page);
         var panel=ScrollPage(page);
-        panel.Controls.Add(Caption("Deneysel GDD + kök su dengesi. Katalog evre oranları kullanılır; GDD eşiğini çeşide göre girin. Mevcut harita değişmez."));
-        var t=Input("Taban sıcaklık",-20,60,5,1);var gdd=Input("Olgunluk GDD",50,10000,1200);
-        var root=Input("İlk kök %",1,100,20);var hours=Input("Olay süresi saat",1,24,4,1);
+        panel.Controls.Add(Caption("Deneysel GDD + kök su dengesi. Katalog evre oranları kullanılır; GDD eşiğini çeşide göre girin. Sera ET talebi ışık geçirgenliğiyle yaklaşık ölçeklenir. Bu özel hidrolik sekmenin girdileri haritayı değiştirmez; ana motor modu Sezon ve referans sekmesindedir."));
+        var profile=CropPhenology.ForCrop(model.crops[k]);
+        var t=Input("Taban sıcaklık",-20,60,profile.baseTemp,1);var gdd=Input("Olgunluk GDD",50,10000,profile.target,1);
+        var root=Input("İlk kök %",1,100,100*profile.initialFraction,1);var hours=Input("Olay süresi saat",1,24,4,1);
         panel.Controls.Add(Group(Caption("Taban °C"),t,Caption("Hedef °C-gün"),gdd,Caption("İlk kök %"),root));
         var soilType=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Width=180};
         soilType.Items.AddRange(new object[]{"Kum (örnek)","Tın (örnek)","Kil (örnek)","Ölçülen / özel"});

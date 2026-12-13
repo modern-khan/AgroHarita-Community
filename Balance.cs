@@ -9,21 +9,25 @@ using System.Globalization;
 namespace AgroHarita {
 public sealed class WaterSettings {
     public readonly int awc,initial,storms;
-    public WaterSettings(int available=120,int filled=50,int events=4){
+    public readonly bool dynamicPhenology;
+    public WaterSettings(int available=120,int filled=50,int events=4,bool dynamicPhenology=false){
         if(available<20||available>300||filled<0||filled>100||events<1||events>28)throw new ArgumentOutOfRangeException();
-        awc=available;initial=filled;storms=events;
+        awc=available;initial=filled;storms=events;this.dynamicPhenology=dynamicPhenology;
     }
 }
 internal struct Drivers {
     public float thermal,water,et,response;
+    public double completion;
     public bool active;
 }
 public sealed class Budget {
     public double capacity,initial,final,precip,runoff,extra,drain,irrigation,demand,actual,shortwave;
-    public double eventBefore,eventAfter,eventDrain;
+    public double eventBefore,eventAfter,eventDrain,eventCapacity,rootEntry,gdd,completion=1;
+    public int seasonDays;
+    public bool eventApplied;
     public readonly double[] store=new double[12],use=new double[12],need=new double[12],supply=new double[12];
     public readonly bool[] active=new bool[12];
-    public double Residual {get{return initial+precip+extra+irrigation-final-runoff-drain-actual;}}
+    public double Residual {get{return initial+rootEntry+precip+extra+irrigation-final-runoff-drain-actual;}}
     public double ET {get{return demand>0?actual/demand:0;}}
 }
 public partial class TerrainModel {
@@ -39,6 +43,7 @@ public partial class TerrainModel {
                 !(c.ky_seasonal>0&&c.ky_seasonal<=3&&c.root_depth_m>0&&c.root_depth_m<=6&&
                   c.depletion_fraction_p>0&&c.depletion_fraction_p<1&&c.reference_yield_t_ha>=0&&c.reference_yield_t_ha<10000))
                 throw new InvalidDataException("Geçersiz kimlik, takvim, Kc, Ky, kök veya referans. "+(c==null?"":c.id));
+            CropPhenology.Validate(c);
             var e=c.ecocrop;
             if(!(0<e.ph_min_abs&&e.ph_min_abs<e.ph_min_opt&&e.ph_min_opt<=e.ph_max_opt&&e.ph_max_opt<e.ph_max_abs&&e.ph_max_abs<=14&&
                 -80<=e.temp_min_abs&&e.temp_min_abs<e.temp_min_opt&&e.temp_min_opt<=e.temp_max_opt&&e.temp_max_opt<e.temp_max_abs&&
@@ -80,7 +85,11 @@ public partial class TerrainModel {
             double temperatureDelta=0,double rainScale=1,double petScale=1){
         var c=crops[k];var e=c.ecocrop;int climate=s.climate;
         if(month>=0&&calendars[k][month].days==0)return new Drivers();
-        double capacity=ws.awc*c.root_depth_m,store=capacity*ws.initial/100.0;
+        bool dynamic=ws.dynamicPhenology&&CropPhenology.Supports(c);
+        var phenology=dynamic?CropPhenology.ForCrop(c):null;
+        double gdd=0,completion=1,thermalDays=0,thermalSum=0,monthThermalSum=0,monthThermalDays=0;
+        int seasonDays=0,monthActiveDays=0;
+        double capacity=ws.awc*(dynamic?phenology.Depth(0):c.root_depth_m),store=capacity*ws.initial/100.0;
         if(log!=null){log.capacity=capacity;log.initial=store;}
         int active=0;double thermal=0,monthSuit=-1,offset=cover==null?0:cover.meanTemperatureOffset;
         for(int m=0;m<12;m++){
@@ -100,15 +109,17 @@ public partial class TerrainModel {
                 thermal+=Suit(t,e.temp_min_abs,e.temp_min_opt,e.temp_max_opt,e.temp_max_abs);active++;
             }
         }
-        if(month>=0&&monthSuit<0)return new Drivers();
+        if(!dynamic&&month>=0&&monthSuit<0)return new Drivers();
         thermal=active>0?thermal/active:0;
-        var response=new Drivers{active=true,thermal=(float)(month<0?thermal:Math.Min(thermal,monthSuit)),water=1,et=1,response=1};
-        if(full&&log==null)return response; // no water stress by definition
+        var response=new Drivers{active=true,thermal=(float)(month<0?thermal:Math.Min(thermal,monthSuit)),water=1,et=1,response=1,completion=1};
+        if(full&&log==null&&!dynamic)return response; // no water stress by definition
         double need=0,use=0,monthNeed=0,monthUse=0,pet=0,pulse=0,loss=0;
         int prev=-1;var schedule=days[k];
         int events=ws.storms;int length=0;
         for(int d=0;d<schedule.Length;d++){
             var stage=schedule[d];int m=stage.month;
+            if(dynamic&&d>0&&completion>=1)break;
+            seasonDays++;if(m==month)monthActiveDays++;
             if(m!=prev){
                 prev=m;length=MonthDays[m];pet=ClimateValue(2,m,climate)/length*petScale;
                 pulse=cover==null?ClimateValue(1,m,climate)/events*rainScale:0;
@@ -122,12 +133,27 @@ public partial class TerrainModel {
                 runoff=rain>0?EventRunoff(rain,s.cn):0;
                 et=forcing[d].et0*petScale*stage.kc;
             }
-            et*=ScientificScenarios.ShadedDemand(lightFraction);
+            if(dynamic){
+                double t=(forcing==null?ClimateValue(0,m,climate):forcing[d].temperature)+offset+temperatureDelta;
+                gdd=phenology.Advance(gdd,t);completion=phenology.Progress(gdd);
+                double nextCapacity=ws.awc*phenology.Depth(gdd);
+                double entry=Math.Max(0,nextCapacity-capacity)*ws.initial/100.0;
+                store+=entry;capacity=nextCapacity;
+                if(log!=null)log.rootEntry+=entry;
+                string phase;double dynamicKc=phenology.Kc(gdd,out phase);
+                et=(forcing==null?pet:forcing[d].et0*petScale)*dynamicKc;
+                if(c.season_type!="winter_cereal"||t>2){
+                    double fit=Suit(t,e.temp_min_abs,e.temp_min_opt,e.temp_max_opt,e.temp_max_abs);
+                    thermalSum+=fit;thermalDays++;
+                    if(m==month){monthThermalSum+=fit;monthThermalDays++;}
+                }
+            }
+            et*=ScientificScenarios.ShadedDemand(lightFraction*(cover==null?1:cover.lightFraction));
             double incoming=store+rain-runoff;
             double dp=Math.Max(0,incoming-capacity);
             store=incoming-dp;
             if(d==extraDay&&log!=null){
-                log.eventBefore=store;log.extra=extra;
+                log.eventApplied=true;log.eventCapacity=capacity;log.eventBefore=store;log.extra=extra;
                 log.eventDrain=Math.Max(0,store+extra-capacity);dp+=log.eventDrain;
                 store=Math.Min(capacity,store+extra);log.eventAfter=store;
             }
@@ -140,13 +166,19 @@ public partial class TerrainModel {
             if(m==month){monthNeed+=et;monthUse+=actual;}
             if(log!=null){
                 log.active[m]=true;log.store[m]=store;log.use[m]+=actual;log.need[m]+=et;log.supply[m]+=supplement;
+                log.shortwave+=ClimateValue(3,m,climate)*.0864*(cover==null?1:cover.lightFraction)*lightFraction;
                 log.precip+=rain;log.runoff+=runoff;log.drain+=dp;log.irrigation+=supplement;
             }
         }
         if(log!=null){
-            log.final=store;log.actual=use;log.demand=need;
-            for(int m=0;m<12;m++)if(log.active[m])
-                log.shortwave+=ClimateValue(3,m,climate)*.0864*calendars[k][m].days*(cover==null?1:cover.lightFraction);
+            log.final=store;log.actual=use;log.demand=need;log.capacity=capacity;log.gdd=gdd;log.completion=completion;log.seasonDays=seasonDays;
+            if(!log.eventApplied)log.eventBefore=log.eventAfter=log.eventCapacity=double.NaN;
+        }
+        if(dynamic){
+            if(month>=0&&(monthActiveDays==0||monthThermalDays==0))return new Drivers();
+            double fit=thermalDays>0?thermalSum/thermalDays:0;
+            if(month>=0)fit=Math.Min(fit,monthThermalSum/monthThermalDays);
+            response.thermal=(float)Math.Min(fit,completion);response.completion=completion;
         }
         double ratio=need>0?Clamp(use/need,0,1):0;
         response.et=(float)ratio;response.response=(float)Response(ratio,c.ky_seasonal);
@@ -216,14 +248,14 @@ public partial class TerrainModel {
         if((c.season_type=="perennial_orchard"||c.season_type=="perennial_herb")&&s.cold<e.kill_temp_c)temp=0;
         double topo=s.slope>e.max_slope_deg?0:1,ph=PhFit(s.ph,e);
         return new Result{score=(float)(100*Math.Min(Math.Min(topo,temp),Math.Min(ph,f.water))),
-            thermal=temp,topo=topo,soil=ph,water=f.water,et=f.et,response=f.response};
+            thermal=temp,topo=topo,soil=ph,water=f.water,et=f.et,response=f.response,completion=f.completion};
     }
     // Relative ET deficit beyond 50%: no absolute extrapolation. A local Ym
     // is applicable only at this cell, crop, pH and greenhouse setting.
     readonly Dictionary<string,double> maxima=new Dictionary<string,double>();
     string YieldKey(int i,int k,double? ph,GreenhouseScenario cover){
-        return string.Format(CultureInfo.InvariantCulture,"{0}|{1}|{2:R}|{3:R}|{4:R}",i,k,ph,
-            cover==null?double.NaN:cover.meanTemperatureOffset,cover==null?1:cover.lightFraction);
+        return string.Format(CultureInfo.InvariantCulture,"{0}|{1}|{2:R}|{3:R}|{4:R}|{5}",i,k,ph,
+            cover==null?double.NaN:cover.meanTemperatureOffset,cover==null?1:cover.lightFraction,waterSettings.dynamicPhenology&&CropPhenology.Supports(crops[k]));
     }
     public double Maximum(int i,int k,double? ph,GreenhouseScenario cover){
         if(maxima.Count==0)return 0;double val;maxima.TryGetValue(YieldKey(i,k,ph,cover),out val);return val;
@@ -234,14 +266,14 @@ public partial class TerrainModel {
     }
     public double KgDa(int i,int k,double? ph,GreenhouseScenario cover,Result r){
         double y=Maximum(i,k,ph,cover);
-        return y>0&&r.et>=.5&&r.score>0&&r.response>0?y*r.response:double.NaN;
+        return y>0&&r.completion>=1&&r.et>=.5&&r.score>0&&r.response>0?y*r.response:double.NaN;
     }
     public string Production(int i,int k,bool irr,double? ph,GreenhouseScenario cover){
         var field=Evaluate(i,k,irr,ph);
         if(float.IsNaN(field.score))return "Üretim için veri veya uygun arazi yok.";
         var r=cover==null?field:Evaluate(i,k,irr,ph,cover);
         double y=KgDa(i,k,ph,cover,r);
-        string note=r.score<=0?"Kritik kısıt var. kg/da hesaplanmadı.":r.et<.5?"Su açığı %50’den fazla. kg/da hesaplanmadı.":
+        string note=r.completion<1?"Termal olgunluk hedefi tamamlanmadı. kg/da hesaplanmadı.":r.score<=0?"Kritik kısıt var. kg/da hesaplanmadı.":r.et<.5?"Su açığı %50’den fazla. kg/da hesaplanmadı.":
             double.IsNaN(y)?string.Format("Suya göre bağıl verim  %{0:F1}\nkg/da için yerel referans girin.",100*r.response):
             string.Format("Suya göre sezon verimi   {0:N1} kg/da",y);
         if(cover==null)return note;

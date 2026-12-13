@@ -70,9 +70,9 @@ public sealed partial class DesktopWindow {
                     double.IsNaN(y)?null:(object)y);
             };
             add("Uygulanan ayarlar",w,c.ky_seasonal);
-            foreach(int a in new[]{90,170})if(a!=w.awc)add("Depo "+a+" mm/m",new WaterSettings(a,w.initial,w.storms),c.ky_seasonal);
-            foreach(int p in new[]{25,75})if(p!=w.initial)add("Başlangıç %"+p,new WaterSettings(w.awc,p,w.storms),c.ky_seasonal);
-            if(roof==null)foreach(int n in new[]{2,8})if(n!=w.storms)add(n+" yağış/ay",new WaterSettings(w.awc,w.initial,n),c.ky_seasonal);
+            foreach(int a in new[]{90,170})if(a!=w.awc)add("Depo "+a+" mm/m",new WaterSettings(a,w.initial,w.storms,w.dynamicPhenology),c.ky_seasonal);
+            foreach(int p in new[]{25,75})if(p!=w.initial)add("Başlangıç %"+p,new WaterSettings(w.awc,p,w.storms,w.dynamicPhenology),c.ky_seasonal);
+            if(roof==null)foreach(int n in new[]{2,8})if(n!=w.storms)add(n+" yağış/ay",new WaterSettings(w.awc,w.initial,n,w.dynamicPhenology),c.ky_seasonal);
             if(maize){add("Ankara Ky 0,96",w,.96);if(c.ky_seasonal!=1.25)add("FAO Ky 1,25",w,1.25);}
             grid.ClearSelection();
         };
@@ -101,8 +101,12 @@ public sealed partial class DesktopWindow {
             var awc=Input("Kullanılabilir su mm/m",20,300,ws.awc);
             var initial=Input("İlk doluluk %",0,100,ws.initial);
             var events=Input("Yağış olayı/ay",1,28,ws.storms);
+            var dynamic=new CheckBox{Text="Dinamik GDD / kök / Kc (deneysel, tüm harita)",AutoSize=true,Checked=ws.dynamicPhenology};
+            var profile=CropPhenology.ForCrop(c);
             panel.Controls.Add(Heading("Kök bölgesi   /   Tüm harita için senaryo"));
             panel.Controls.Add(Group(Caption("Depo (mm/m)"),awc,Caption("İlk doluluk (%)"),initial,Caption("Yağış/ay"),events));
+            panel.Controls.Add(dynamic);
+            panel.Controls.Add(Caption(CropPhenology.Supports(c)?string.Format("Bu ürün: taban {0:F1} °C, hedef {1:F0} °C-gün, ilk kök %{2:F0}. Katalog takvimi üst sınırdır. Varsayımsal grup değerleri; crops.local.json içinde gdd_base_c, gdd_target, initial_root_fraction değiştirilebilir.",profile.baseTemp,profile.target,100*profile.initialFraction):"Çok yıllık bitkiler ana motorda sabit takvim/kök ile kalır; GDD olgunluğu uygulanmaz."));
             panel.Controls.Add(Caption("Depo, tarla kapasitesi ile solma noktası farkıdır. Her ayın yağışı eşit olaylara bölünür."));
             panel.Controls.Add(Caption(string.Format("Kök {0:0.##} m ({3})   ·   Eşik p = {1:0.##}   ·   Ky = {2:0.##} ({4})",
                 c.root_depth_m,c.depletion_fraction_p,c.ky_seasonal,c.root_source=="FAO56_T22"?"FAO-56":"benzer grup",
@@ -126,18 +130,20 @@ public sealed partial class DesktopWindow {
                 var budget=model.WaterBudget(i,k,full,roof);
                 report.Text=string.Format("Sezon bütçesi (mm)   ·   Depo {0:F1}   ·   Başlangıç {1:F1}   ·   Son {2:F1}\nYağış {3:F1}   ·   Net sulama {4:F1}   ·   Akış {5:F1}   ·   Drenaj {6:F1}\nET {7:F1} / {8:F1}   ·   Karşılanan %{9:F1}   ·   Bütçe farkı {10:F3} mm\n",
                     budget.capacity,budget.initial,budget.final,budget.precip,budget.irrigation,budget.runoff,budget.drain,budget.actual,budget.demand,budget.ET*100,budget.Residual)
+                    +string.Format("Kök su girişi {0:F1} mm | Aktif gün {1} | GDD {2:F1} | Tamamlanma %{3:F1}\n",budget.rootEntry,budget.seasonDays,budget.gdd,100*budget.completion)
                     +model.Production(i,k,full,measured,roof)+
-                    (roof==null?"":"\nSera ışığı hasada doğrudan çevrilmez. Su talebi dış ortam PET ile yaklaşık hesaplanır.");
+                    (roof==null?"":"\nSera ET talebi dış PET × Kc × (0,35 + 0,65 × ışık geçirgenliği) ile yaklaşık hesaplanır; havalandırma ve nem çözülmez. Sera referans verimine tekrar ışık çarpanı uygulanmaz.");
                 double volume=model.Incoming(i),area=model.HydroArea(i);
                 if(!(volume>=0&&area>0)){eventResult.Text="Üst havza değeri eksik.";return;}
                 var flux=StormScenario.ForCell(35,model.SoilAt(i,measured).cn,volume,area,(double)capture.Value/100,(double)limit.Value);
                 var local=model.WaterBudget(i,k,full,null,(int)day.Value-1,flux.local);
                 var upper=model.WaterBudget(i,k,full,null,(int)day.Value-1,flux.local+flux.runon);
+                if(!local.eventApplied||!upper.eventApplied){eventResult.Text="Seçilen olay günü termal olgunluk sonrası; sezon su bütçesine eklenmedi.";return;}
                 eventResult.Text=string.Format("Üstten gelen  {0:N1} m³   ·   Alıcı alan  {1:N0} m²\nYerelde sızan  {2:F2} mm   ·   Üstten ek sızma  {3:F2} mm\nYüzeyde kalan veya geçen su  {4:N1} m³\n\nOlaydan hemen sonra depodaki kullanılabilir su\nÜstten giriş yokken  {5:F1} mm   ·   Girişle  {6:F1} mm\nKök bölgesindeki hacimsel nem farkı  {7:F4} m³/m³\n\nSezon boyunca değişim (mm)\nET  {8:+0.00;-0.00;0}    Drenaj  {9:+0.00;-0.00;0}    Sulama  {10:+0.00;-0.00;0}\nSezon sonu depolama  {11:+0.00;-0.00;0}",
                     volume,area,flux.local,flux.runon,flux.outflow,local.eventAfter,upper.eventAfter,
-                    (upper.eventAfter-local.eventAfter)/(1000*c.root_depth_m),upper.actual-local.actual,upper.drain-local.drain,upper.irrigation-local.irrigation,upper.final-local.final);
+                    (upper.eventAfter-local.eventAfter)/(1000*local.eventCapacity/model.waterSettings.awc),upper.actual-local.actual,upper.drain-local.drain,upper.irrigation-local.irrigation,upper.final-local.final);
                 double ym=model.Maximum(i,k,measured,null);
-                if(local.ET>=.5&&upper.ET>=.5&&model.Evaluate(i,k,full,measured).score>0){
+                if(local.completion>=1&&upper.completion>=1&&local.ET>=.5&&upper.ET>=.5&&model.Evaluate(i,k,full,measured).score>0){
                     double delta=TerrainModel.Response(upper.ET,c.ky_seasonal)-TerrainModel.Response(local.ET,c.ky_seasonal);
                     eventResult.Text+=string.Format("\nSuya bağlı verim farkı  {0:+0.00;-0.00;0} yüzde puan",delta*100)+
                         (ym>0?string.Format("   ·   {0:+0.0;-0.0;0} kg/da",delta*ym):"");
@@ -146,10 +152,17 @@ public sealed partial class DesktopWindow {
             foreach(var control in new[]{day,limit,capture})control.ValueChanged+=(o,e)=>describe();
             var bottom=Bar();bottom.Dock=DockStyle.Bottom;
             var save=ButtonFor("Ayarları uygula",()=>{
-                if(awc.Value!=model.waterSettings.awc||initial.Value!=model.waterSettings.initial||events.Value!=model.waterSettings.storms)
-                    model.waterSettings=new WaterSettings((int)awc.Value,(int)initial.Value,(int)events.Value);
-                model.SetMaximum(i,k,measured,null,(double)field.Value);
-                if(roof!=null)model.SetMaximum(i,k,measured,roof,(double)indoor.Value);
+                bool modeChanged=dynamic.Checked!=model.waterSettings.dynamicPhenology;
+                if(awc.Value!=model.waterSettings.awc||initial.Value!=model.waterSettings.initial||events.Value!=model.waterSettings.storms||modeChanged)
+                    model.waterSettings=new WaterSettings((int)awc.Value,(int)initial.Value,(int)events.Value,dynamic.Checked);
+                if(modeChanged){
+                    field.Value=(decimal)model.Maximum(i,k,measured,null);
+                    if(roof!=null)indoor.Value=(decimal)model.Maximum(i,k,measured,roof);
+                    MessageBox.Show(window,"Fenoloji modu değişti. Yeni modun yerel referans verimini ayrı girin ve tekrar uygulayın.");
+                }else{
+                    model.SetMaximum(i,k,measured,null,(double)field.Value);
+                    if(roof!=null)model.SetMaximum(i,k,measured,roof,(double)indoor.Value);
+                }
                 describe();trials();
             });
             var close=ButtonFor("Kapat",window.Close);window.CancelButton=close;
