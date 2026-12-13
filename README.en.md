@@ -1,6 +1,6 @@
 # AgroHarita Community · v0.9.0-beta.1
 
-[Türkçe](README.md) · **English** · [Windows download](https://github.com/modern-khan/AgroHarita-Community/actions/workflows/windows.yml) · [User guide in Turkish](Kullanim.md) · [Data sources](data/Kaynaklar.md)
+[Türkçe](README.md) · **English** · [Windows download](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/AgroHaritaAnkara-Windows-x64.zip) · [User guide in Turkish](Kullanim.md) · [Data sources](data/Kaynaklar.md)
 
 Compare **37 crops** at a location in Ankara Province, Türkiye. Explore how temperature, water availability, soil pH and slope affect the rankings. Switch between rainfed, irrigated and greenhouse scenarios without moving the selected point. The desktop app runs offline on Windows.
 
@@ -16,11 +16,11 @@ Use **Windows 10 or 11 x64** with **.NET Framework 4.8**. The interface is in Tu
 
 | Goal | Steps |
 | --- | --- |
-| Try the compiled app | In [Windows x64](https://github.com/modern-khan/AgroHarita-Community/actions/workflows/windows.yml), open a successful `main` run. Under **Artifacts**, download `AgroHarita-Windows-x64-…`, extract it and [verify the checksums](docs/INDIRME.md). Extract the inner `AgroHaritaAnkara-Windows-x64.zip` into a writable folder and run **Baslat.bat**. |
+| Try the compiled app | [Download the Windows x64 ZIP](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/AgroHaritaAnkara-Windows-x64.zip) (about 736 MB). [Verify its SHA-256 checksum](docs/INDIRME.md), extract the entire archive into a writable folder and run **AcikVeri.bat**. |
 | Run from source | Clone the repository or extract **Code → Download ZIP**. Run **acikveri.bat** in the project folder. It builds the app with the Windows C# compiler and launches the province map. |
 | Load an external dataset | Run **Ankara.bat**. When prompted, select the folder containing `grids.json` and `terrain.bin`. See the [dataset layout and preparation notes](docs/VERI.md) in Turkish. |
 
-Sign in to GitHub with access to the repository for Actions downloads. After publication, the same files are available separately on the [Releases page](https://github.com/modern-khan/AgroHarita-Community/releases). If the artifact has expired, use the source build.
+The [beta release](https://github.com/modern-khan/AgroHarita-Community/releases/tag/v0.9.0-beta.1) includes the Windows package, [matching source code](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/AgroHarita-Source.zip) and [checksums](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/SHA256SUMS.txt). No GitHub account is required. Run **Baslat.bat** for other launch options.
 
 You can also pass a data folder directly. For adjacent project folders, run `.\ankara.bat "..\AgroHaritaAnkara\data"` in PowerShell. To reuse the same folder, set the `AGROHARITA_DATA` environment variable to its path.
 

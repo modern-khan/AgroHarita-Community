@@ -1,26 +1,30 @@
 # AgroHarita Community · İndirme ve kurulum
 
-[Türkçe rehber](../README.md) · [English guide](../README.en.md) · [Windows x64](https://github.com/modern-khan/AgroHarita-Community/actions/workflows/windows.yml) · [Sürümler](https://github.com/modern-khan/AgroHarita-Community/releases)
+[Türkçe rehber](../README.md) · [English guide](../README.en.md) · [v0.9.0-beta.1](https://github.com/modern-khan/AgroHarita-Community/releases/tag/v0.9.0-beta.1)
 
 ## Windows 10 ve 11 x64
 
-1. Depoya erişimi olan hesapla oturum açın. **Windows x64** sayfasında `main` dalındaki başarılı çalışmayı açın. **Artifacts** altında `AgroHarita-Windows-x64-…` paketini indirin. Dış ZIP’i açtığınızda Windows ZIP’i, aynı sürümün kaynak ZIP’i ve `SHA256SUMS.txt` birlikte görünür. Yayımlanmış sürüm varsa üç dosyayı **Releases** sayfasından da aynı klasöre alabilirsiniz.
-2. Üç dosyanın olduğu klasörde PowerShell açın ve aşağıdaki kontrolü çalıştırın. Uyuşmazlık varsa dosyayı çalıştırmayın. Bu kontrol bütünlüğü sınar. Deneme sürümünde dijital kod imzası yoktur.
+1. [Windows x64 ZIP’ini](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/AgroHaritaAnkara-Windows-x64.zip) ve [SHA256SUMS.txt](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/SHA256SUMS.txt) dosyasını aynı klasöre indirin. GitHub hesabı gerekmez. [Kaynak kodunu](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/AgroHarita-Source.zip) da indirirseniz aşağıdaki komut her iki arşivi kontrol eder.
+2. Bu klasörde PowerShell açıp aşağıdaki komutları çalıştırın. Doğrulama başarısız olursa uygulamayı açmayın. Kontrol dosya bütünlüğünü sınar. Beta sürümünde dijital kod imzası yoktur.
 3. Windows ZIP’inin tamamını yazılabilir bir klasöre çıkarın. `Baslat.bat` ile Ankara il genelini, yerel il paketini veya demoyu seçin.
 4. `AcikVeri.bat` Ankara’nın tamamını, `Demo.bat` sentetik örneği açar. `Ankara.bat` yalnız [harici il paketi](VERI_ERISIMI.md) açmak içindir. .NET Framework 4.8 gerekir. Arayüz Türkçedir.
 
 ## English
 
-Sign in with access to this repository. Open a successful `main` run under **Windows x64**, download the artifact and extract the outer ZIP. The three files below will also be available separately on **Releases** once published. Verify them in PowerShell before opening the Windows ZIP. Stop if either checksum fails. The beta is unsigned.
+Download the [Windows x64 ZIP](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/AgroHaritaAnkara-Windows-x64.zip) and [SHA256SUMS.txt](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/SHA256SUMS.txt) into the same folder. No sign-in is required. The [source ZIP](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/AgroHarita-Source.zip) is optional. Open PowerShell in that folder and run the commands below. Stop if verification fails. The beta is unsigned.
 
-Extract the entire inner Windows ZIP to a writable folder. On Windows 10/11 x64 with .NET Framework 4.8, open **Demo.bat** for the offline synthetic example. **Baslat.bat** offers all three modes. **AcikVeri.bat** launches all 25 Ankara districts offline. **Ankara.bat** requires a separate provincial dataset. The interface is in Turkish.
+Extract the entire Windows ZIP to a writable folder. On Windows 10/11 x64 with .NET Framework 4.8, run **AcikVeri.bat** to explore all 25 districts offline. **Demo.bat** opens the synthetic example. **Ankara.bat** requires a separate provincial dataset. **Baslat.bat** offers all three modes. The interface is in Turkish.
 
 ## SHA-256
 
 ```powershell
 $lines = @(Get-Content -LiteralPath .\SHA256SUMS.txt -ErrorAction Stop)
 if ($lines.Count -ne 2) { throw 'Invalid checksum list' }
-foreach ($file in 'AgroHaritaAnkara-Windows-x64.zip','AgroHarita-Source.zip') {
+$files = @('AgroHaritaAnkara-Windows-x64.zip')
+if (Test-Path -LiteralPath .\AgroHarita-Source.zip -PathType Leaf) {
+    $files += 'AgroHarita-Source.zip'
+}
+foreach ($file in $files) {
     $sha = (Get-FileHash -LiteralPath $file -Algorithm SHA256 -ErrorAction Stop).Hash.ToLowerInvariant()
     if ("$sha  $file" -cnotin $lines) { throw "Checksum mismatch for $file" }
     Write-Host "OK $file"

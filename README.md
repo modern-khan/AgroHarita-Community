@@ -1,6 +1,6 @@
 # AgroHarita Community · v0.9.0-beta.1
 
-**Türkçe** · [English](README.en.md) · [Windows paketi](https://github.com/modern-khan/AgroHarita-Community/actions/workflows/windows.yml) · [Kullanım kılavuzu](Kullanim.md) · [Veri kaynakları](data/Kaynaklar.md) · [Veriye erişim](docs/VERI_ERISIMI.md)
+**Türkçe** · [English](README.en.md) · [Windows paketi](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/AgroHaritaAnkara-Windows-x64.zip) · [Kullanım kılavuzu](Kullanim.md) · [Veri kaynakları](data/Kaynaklar.md) · [Veriye erişim](docs/VERI_ERISIMI.md)
 
 Ankara’da seçtiğiniz bir konumda **37 tarım ürününü** sıcaklık, su, toprak pH’ı ve eğim açısından karşılaştırın. Aynı noktada sulamanın ve sera koşullarının sıralamayı nasıl değiştirdiğini inceleyin. Uygulama Windows’ta çevrimdışı çalışır.
 
@@ -16,11 +16,11 @@ Ankara’da seçtiğiniz bir konumda **37 tarım ürününü** sıcaklık, su, t
 
 | Amacınız | Nasıl başlarsınız? |
 | --- | --- |
-| Derlemeden denemek | [Windows x64](https://github.com/modern-khan/AgroHarita-Community/actions/workflows/windows.yml) sayfasında son başarılı `main` çalışmasını açın. **Artifacts** bölümünde `AgroHarita-Windows-x64-…` arşivini indirin. Önce bu arşivi, sonra içindeki `AgroHaritaAnkara-Windows-x64.zip` dosyasını çıkarın. **Baslat.bat** üzerinden **Ankara il geneli**, il paketi veya sentetik demo seçeneklerinden birini seçin. |
+| Derlemeden denemek | [Windows x64 ZIP’ini indirin](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/AgroHaritaAnkara-Windows-x64.zip) (yaklaşık 736 MB). [SHA-256 değerini doğrulayın](docs/INDIRME.md). Arşivin tamamını yazılabilir bir klasöre çıkarıp **AcikVeri.bat** dosyasını çalıştırın. |
 | Kaynak koddan çalıştırmak | Depoyu klonlayın veya **Code → Download ZIP** ile indirip çıkarın. Proje klasöründeki **acikveri.bat** dosyası Windows’un C# derleyicisini kullanır ve uygulamayı açar. |
 | Kendi Ankara verinizi açmak | **Ankara.bat** dosyasını çalıştırın. Klasör seçicisi açıldığında `grids.json` ile `terrain.bin` dosyalarını içeren klasörü seçin. [Dosya düzeni ve veri hazırlama](docs/VERI.md) |
 
-GitHub Actions için depoya erişen bir hesapla oturum açın. Windows ZIP’ini açmadan önce [SHA-256 kontrolünü](docs/INDIRME.md) yapın. [Sürümler](https://github.com/modern-khan/AgroHarita-Community/releases) sayfasında bir sürüm yayımlandığında aynı dosyaları tek tek de indirebilirsiniz. İndirme süresi dolarsa kaynak koddan çalıştırın.
+[Beta sürümünden](https://github.com/modern-khan/AgroHarita-Community/releases/tag/v0.9.0-beta.1) Windows paketini, [kaynak kodunu](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/AgroHarita-Source.zip) ve [SHA-256 listesini](https://github.com/modern-khan/AgroHarita-Community/releases/download/v0.9.0-beta.1/SHA256SUMS.txt) oturum açmadan indirebilirsiniz. Diğer çalışma seçenekleri için **Baslat.bat** dosyasını açın.
 
 Ankara paketinin yolunu doğrudan da verebilirsiniz. Örneğin iki proje klasörü yan yanaysa PowerShell’de `.\ankara.bat "..\AgroHaritaAnkara\data"` komutunu çalıştırın. Sürekli aynı veri klasörünü kullanıyorsanız `AGROHARITA_DATA` ortam değişkenini bu klasöre ayarlayabilirsiniz.
 
